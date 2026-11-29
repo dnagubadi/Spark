@@ -23,7 +23,9 @@ export function pagesFunctions() {
     configureServer(server) {
       root = path.resolve(server.config.root, "..");
       server.middlewares.use(async (req, res, next) => {
-        const url = new URL(req.url, "http://localhost");
+        // Use the real host and port (localhost:5173) so the station guard's
+        // same-origin check matches the browser's Origin header.
+        const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
         const m = url.pathname.match(/^\/api\/([a-z0-9-]+)$/);
         if (!m) return next();
         const file = path.join(root, "functions", "api", `${m[1]}.js`);

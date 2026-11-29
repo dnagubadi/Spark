@@ -24,6 +24,7 @@ Run: `npm install`, then `npm run dev` (offline mode without a key; put `ANTHROP
 - The AI only returns JSON matching schemas built from each journey's menu (`shared/<journey>/menu.js`), and `normalize` re-checks it. New behaviors are added to the menu and the drawing code, never generated.
 - Planned hosting: Cloudflare Pages. Planned data: Supabase.
 - Never invent what Prof. Aaron Neyer said in graded work.
+- Git: commits are authored by Declan only. Never add Co-Authored-By or any Claude attribution to commits, PRs or files.
 
 ## Status since the brief
 

@@ -81,3 +81,50 @@ test("AI schemas only offer menu values", () => {
   assert.deepEqual(knob.enum, KNOB_IDS);
   assert.deepEqual(RANK_SCHEMA.properties.ideas.items.properties.journey.enum, JOURNEY_IDS);
 });
+
+// ---- Station guard (server/claude.js) ----
+// On the live site, only the unlocked station may spend AI credit.
+import { checkStation, isLocked } from "../server/claude.js";
+
+const stationRequest = (headers = {}) => new Request("https://x.pages.dev/api/rank", { headers });
+const kindOf = (fn) => {
+  try {
+    fn();
+    return "allowed";
+  } catch (err) {
+    return err.kind;
+  }
+};
+
+test("no station code set: everything is allowed", () => {
+  assert.equal(kindOf(() => checkStation(stationRequest(), {})), "allowed");
+  assert.equal(isLocked(stationRequest(), {}), false);
+});
+
+test("wrong or missing station code is rejected as station_locked", () => {
+  const env = { SPARK_STATION_CODE: "comet-clay-river" };
+  assert.equal(kindOf(() => checkStation(stationRequest(), env)), "station_locked");
+  assert.equal(kindOf(() => checkStation(stationRequest({ "x-spark-station": "nope" }), env)), "station_locked");
+  try {
+    checkStation(stationRequest(), env);
+  } catch (err) {
+    assert.equal(err.status, 401);
+  }
+});
+
+test("the right station code is allowed", () => {
+  const env = { SPARK_STATION_CODE: "comet-clay-river" };
+  const req = stationRequest({ "x-spark-station": "comet-clay-river", origin: "https://x.pages.dev" });
+  assert.equal(kindOf(() => checkStation(req, env)), "allowed");
+  assert.equal(isLocked(req, env), false);
+});
+
+test("a request from another website is rejected as wrong_origin", () => {
+  const req = stationRequest({ origin: "https://evil.example" });
+  assert.equal(kindOf(() => checkStation(req, {})), "wrong_origin");
+  try {
+    checkStation(req, {});
+  } catch (err) {
+    assert.equal(err.status, 403);
+  }
+});

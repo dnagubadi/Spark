@@ -1,0 +1,20 @@
+# Cloudflare Pages reads this file from dist/ and adds these headers to responses.
+# Vite copies everything in studio/public/ into dist/ unchanged.
+#
+# - nosniff, Referrer-Policy and X-Frame-Options are standard safety headers:
+#   no guessing file types, don't leak full URLs to other sites, and no other
+#   site can show Spark Studio inside a frame.
+# - microphone=(self) lets Spark Studio itself ask for the mic later (Hear It's
+#   "record your voice"), but never anything embedded from elsewhere.
+#   Camera and location are off.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(self)
+  X-Frame-Options: DENY
+
+# Vite gives files in /assets/ a hash in their name (app-3f2a1c.js), so a new
+# build always has new names. That makes it safe to cache them for a year.
+# index.html is not cached this way, so a new deploy shows on the next reload.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

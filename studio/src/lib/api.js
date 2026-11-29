@@ -4,12 +4,47 @@
 import { offlineRank, offlineDraft } from "../../../shared/offline.js";
 import { normalizeRank } from "../../../shared/rank.js";
 
+// ---- Station code ---------------------------------------------------------------
+// On the live site, AI calls only work from the unlocked station. A grown-up types
+// the code once at #/station; it's kept in this browser's localStorage and sent as
+// the x-spark-station header. (The next-explorer reset never clears it.)
+const STATION_KEY = "spark.stationCode";
+
+export function getStationCode() {
+  try {
+    return localStorage.getItem(STATION_KEY) || "";
+  } catch {
+    return ""; // storage blocked (private window): act like there's no code
+  }
+}
+
+export function setStationCode(code) {
+  try {
+    if (code) localStorage.setItem(STATION_KEY, code);
+    else localStorage.removeItem(STATION_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function stationHeaders() {
+  const code = getStationCode();
+  return code ? { "x-spark-station": code } : {};
+}
+
 let health = null;
+
+// Forget the saved health answer, so the next getHealth() asks the server again
+// (after the station code changes).
+export function resetHealth() {
+  health = null;
+}
 
 export async function getHealth() {
   if (health) return health;
   try {
-    const res = await fetch("/api/health", { cache: "no-store" });
+    const res = await fetch("/api/health", { cache: "no-store", headers: stationHeaders() });
     health = res.ok ? await res.json() : { ai: false };
   } catch {
     health = { ai: false };
@@ -20,7 +55,7 @@ export async function getHealth() {
 async function post(path, body) {
   const res = await fetch(path, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...stationHeaders() },
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -32,8 +67,13 @@ async function post(path, body) {
   return data;
 }
 
-// Kinds of failure where offline mode is the right answer.
-const OFFLINE_OK = new Set(["no_key", "bad_key", "rate_limit", "ai_error", "http", "server_error"]);
+// Kinds of failure where offline mode is the right answer. station_locked and
+// wrong_origin mean "this browser isn't the station" (a phone, say), so it
+// quietly plays offline drafts instead.
+const OFFLINE_OK = new Set([
+  "no_key", "bad_key", "rate_limit", "ai_error", "http", "server_error",
+  "station_locked", "wrong_origin",
+]);
 
 export async function rankTopic(topic) {
   const { ai } = await getHealth();

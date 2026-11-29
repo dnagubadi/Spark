@@ -4,3 +4,7 @@ ANTHROPIC_API_KEY=
 # Optional
 # SPARK_MODEL=claude-opus-5-5
 # SPARK_EFFORT=low
+# Station code: leave empty to allow every browser (normal for local dev).
+# Set it (for example SPARK_STATION_CODE=test-code) to try the lock locally;
+# then unlock the browser at http://localhost:8788/#/station.
+SPARK_STATION_CODE=
