@@ -20,6 +20,7 @@ import { playScreen } from "./screens/play.js";
 import { remixScreen } from "./screens/remix.js";
 import { galleryScreen } from "./screens/gallery.js";
 import { openScreen, codeScreen } from "./screens/open.js";
+import { stationScreen } from "./screens/station.js";
 
 route("/ask", () => askScreen());
 route("/sorting", sortingScreen);
@@ -33,6 +34,7 @@ route("/sparks", () => galleryScreen());
 route("/sparks/:id", galleryScreen);
 route("/open/:packed", openScreen);
 route("/code/:code", codeScreen);
+route("/station", stationScreen); // grown-ups only: unlocks AI on the expo station
 
 startPlug();
 startIdle(nextExplorer);

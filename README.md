@@ -75,9 +75,39 @@ Play ─► Remix (rename, pick from the same menus) ─► Save ─► Today's 
 
 ## Deploying to Cloudflare Pages
 
-1. In Cloudflare: Workers & Pages > Create > Pages > Connect to Git, pick this repo.
-2. Build command `npm run build`, output directory `dist`. The `functions/` folder is picked up automatically.
-3. Settings > Variables and Secrets: add `ANTHROPIC_API_KEY` as a secret.
+The live site is a Git-connected Cloudflare Pages project named `spark-studio` (https://spark-studio.pages.dev). Every push to `main` redeploys it; every other branch gets its own preview link.
+
+**1. An API key just for the live site.** At https://console.anthropic.com, create a key named `spark-studio-pages` and set a monthly spend limit. Keep it separate from the key in your `.dev.vars`, so either can be turned off alone. Also pick a **station code**: two or three plain words, like `comet-clay-river`.
+
+**2. The Pages project.** Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > `dnagubadi/spark`:
+
+| Field | Value |
+| --- | --- |
+| Project name | `spark-studio` |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | blank (repo root) |
+
+`functions/` is picked up automatically. `.node-version` pins Node 22 for the build, and `wrangler.toml` supplies the `nodejs_compat` flag (so some dashboard fields are greyed out; that's expected).
+
+**3. Secrets.** Project > Settings > Variables and Secrets, for **Production** (and Preview if you want AI on branch previews):
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Secret | the key from step 1 |
+| `SPARK_STATION_CODE` | Secret | the station code |
+
+Or from the terminal (it prompts for the value, so it never lands in shell history): `npx wrangler pages secret put ANTHROPIC_API_KEY --project-name spark-studio`.
+
+**Secrets only apply to new deployments.** After adding them, open Deployments > the latest one > Retry deployment (or push any commit).
+
+**4. Unlock the station.** On the expo laptop, open https://spark-studio.pages.dev/#/station, type the station code, Save. It should say "AI drafting is on". The code is kept in that browser and survives "All done, next explorer!". Any other browser (a phone scanning a Take it home QR, or someone who found the URL) gets offline drafts, and `/api/rank` and `/api/draft` answer `401 station_locked`.
+
+**Check it:** `curl -s https://spark-studio.pages.dev/api/health` should show `"ai":false,"locked":true` (curl has no code). To try the lock locally, put `SPARK_STATION_CODE=test-code` in `.dev.vars`, run `npm run preview:cf`, and unlock at http://localhost:8788/#/station.
+
+If a build fails, open its build log. The usual causes are the Node version or a dependency missing from `package.json`.
 
 ## Docs site preview
 

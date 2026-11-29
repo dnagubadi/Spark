@@ -22,6 +22,38 @@ export class SparkAIError extends Error {
   }
 }
 
+// ---- Station guard -------------------------------------------------------------
+// Once Spark Studio is online, anyone who finds the URL could call /api/draft and
+// spend the API credit. The expo has one station, so the fix is a "station code":
+// a short passphrase stored as the SPARK_STATION_CODE secret on Cloudflare, which a
+// grown-up types once into the station's browser (#/station). The browser then
+// sends it with every AI request in the `x-spark-station` header.
+//
+// No SPARK_STATION_CODE set (local dev, `npm run dev`)? Then everything is allowed.
+
+export const STATION_HEADER = "x-spark-station";
+
+// True when a station code is set and this request doesn't carry it.
+export function isLocked(request, env) {
+  const code = env?.SPARK_STATION_CODE;
+  if (!code) return false;
+  return request.headers.get(STATION_HEADER) !== code;
+}
+
+// Call at the top of every endpoint that spends AI credit. Throws a SparkAIError
+// (which the endpoint turns into JSON) when the request isn't allowed.
+export function checkStation(request, env) {
+  // Browsers add an Origin header to cross-site requests. If it's there and it
+  // isn't Spark Studio's own address, another website is trying to call us.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    throw new SparkAIError("Requests have to come from Spark Studio", { status: 403, kind: "wrong_origin" });
+  }
+  if (isLocked(request, env)) {
+    throw new SparkAIError("This station isn't unlocked", { status: 401, kind: "station_locked" });
+  }
+}
+
 // Ask Claude for one JSON object that matches `schema`. Returns the parsed object.
 export async function askForJSON(env, { system, user, schema, maxTokens = 8000 }) {
   if (!hasKey(env)) throw new SparkAIError("No ANTHROPIC_API_KEY set", { status: 503, kind: "no_key" });
