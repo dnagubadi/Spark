@@ -128,3 +128,49 @@ test("a request from another website is rejected as wrong_origin", () => {
     assert.equal(err.status, 403);
   }
 });
+
+// ---- Checking the AI's JSON ourselves (server/check-json.js) ----
+import { checkJSON, forAPI, keywordsIn, KNOWN_KEYWORDS } from "../server/check-json.js";
+
+const goodRank = () => ({
+  ok: true,
+  topic: "pottery",
+  ideas: JOURNEY_IDS.map((journey, i) => ({ journey, fit: 5 - i, title: "Clay pot", pitch: "Shape a pot." })),
+});
+
+test("checkJSON knows every keyword our schemas use", () => {
+  for (const schema of [RANK_SCHEMA, CHANGE_IT_SCHEMA]) {
+    for (const key of keywordsIn(schema)) assert.ok(KNOWN_KEYWORDS.has(key), `checkJSON doesn't handle "${key}"`);
+  }
+});
+
+test("a reply that matches the schema passes", () => {
+  assert.deepEqual(checkJSON(goodRank(), RANK_SCHEMA), []);
+});
+
+test("checkJSON catches missing, extra, off-menu and wrong-type fields", () => {
+  const missing = goodRank();
+  delete missing.topic;
+  assert.match(checkJSON(missing, RANK_SCHEMA).join(), /topic is missing/);
+
+  const extra = { ...goodRank(), code: "alert(1)" };
+  assert.match(checkJSON(extra, RANK_SCHEMA).join(), /code isn't allowed/);
+
+  const offMenu = goodRank();
+  offMenu.ideas[0].journey = "write-a-game";
+  assert.match(checkJSON(offMenu, RANK_SCHEMA).join(), /journey should be one of/);
+
+  const wrongType = { ...goodRank(), ok: "yes" };
+  assert.match(checkJSON(wrongType, RANK_SCHEMA).join(), /ok should be boolean/);
+
+  const notAList = { ...goodRank(), ideas: "five ideas" };
+  assert.match(checkJSON(notAList, RANK_SCHEMA).join(), /ideas should be array/);
+});
+
+test("forAPI drops type beside enum and leaves the original alone", () => {
+  const sent = forAPI(RANK_SCHEMA);
+  assert.equal(sent.properties.ideas.items.properties.journey.type, undefined);
+  assert.deepEqual(sent.properties.ideas.items.properties.journey.enum, JOURNEY_IDS);
+  assert.equal(sent.properties.topic.type, "string");
+  assert.equal(RANK_SCHEMA.properties.ideas.items.properties.journey.type, "string");
+});
