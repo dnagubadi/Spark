@@ -8,6 +8,7 @@ import { journeyById } from "../../../shared/journeys.js";
 import { studioShell } from "../ui/shell.js";
 import { railIntent } from "../ui/rail.js";
 import { journeyIcon, plusIcon } from "../ui/icons.js";
+import { accordion } from "../ui/accordion.js";
 
 function time(iso) {
   const d = new Date(iso);
@@ -60,13 +61,17 @@ function sharePanel(spark) {
   );
 }
 
-function codeForm() {
+function codeForm(open) {
   const input = h("input", { id: "code", class: "input input--code", type: "text", placeholder: "COMET-CLAY-42", autocomplete: "off" });
-  const form = h("form", { class: "card", "aria-labelledby": "code-title", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) go(`/code/${input.value.trim().toUpperCase()}`); } },
-    h("h2", { class: "card__title", id: "code-title" }, "Have a share code?"),
-    h("label", { for: "code", class: "label" }, "Share code"),
-    h("div", { class: "input-row" }, input, h("button", { class: "btn btn-primary", type: "submit" }, "Open")),
-  );
+  const form = accordion({
+    id: "share-code",
+    title: "Have a share code?",
+    open,
+    children: h("form", { class: "field", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) go(`/code/${input.value.trim().toUpperCase()}`); } },
+      h("label", { for: "code", class: "label" }, "Share code"),
+      h("div", { class: "input-row" }, input, h("button", { class: "btn btn-primary", type: "submit" }, "Open")),
+    ),
+  });
   return { form, input };
 }
 
@@ -78,12 +83,11 @@ export function galleryScreen({ id } = {}) {
   if (selected) {
     side = sharePanel(selected);
   } else {
-    const code = codeForm();
-    // "Open a share code" in the rail lands here with the code box ready.
-    if (railIntent.openCodeBox) {
-      railIntent.openCodeBox = false;
-      code.input.dataset.autofocus = "";
-    }
+    // "Open a share code" in the rail lands here with the code box open and ready.
+    const fromRail = railIntent.openCodeBox;
+    railIntent.openCodeBox = false;
+    const code = codeForm(fromRail);
+    if (fromRail) code.input.dataset.autofocus = "";
     side = h("div", { class: "gallery-side" },
       h("div", { class: "card" },
         h("h2", { class: "card__title" }, "Pick a Spark to take it home"),

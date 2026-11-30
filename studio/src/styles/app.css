@@ -175,6 +175,33 @@ img, svg, canvas { display: block; }
 .spark-card, .rank-row { transition: box-shadow 150ms var(--ease); }
 .spark-card:hover, .rank-row:hover { box-shadow: var(--elev-2); }
 
+/* ================= Accordions (secondary content only) ================= */
+.accordion { padding: 0; gap: 0; }
+.accordion__summary {
+  list-style: none; cursor: pointer;
+  min-height: var(--tap-lg); padding: var(--sp-3) var(--sp-5);
+  display: flex; align-items: center; gap: var(--sp-3);
+  font-size: var(--fs-body); font-weight: var(--fw-strong); line-height: var(--lh-snug);
+  border-radius: var(--radius-lg);
+}
+.accordion__summary::-webkit-details-marker { display: none; }
+.accordion__summary:hover { background: rgb(27 42 74 / 0.04); }
+.accordion__title { display: flex; align-items: center; gap: var(--sp-2); }
+.accordion__chevron { margin-left: auto; display: grid; place-items: center; transition: transform 200ms var(--ease); }
+.accordion[open] > .accordion__summary .accordion__chevron { transform: rotate(180deg); }
+.accordion__hint { padding: 0 var(--sp-5) var(--sp-3); margin-top: calc(-1 * var(--sp-2)); }
+.accordion__body { padding: 0 var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
+/* Where the browser can animate to height: auto, the body slides open.
+   Elsewhere it just opens. No JS measuring. */
+@supports (interpolate-size: allow-keywords) {
+  .accordion { interpolate-size: allow-keywords; }
+  .accordion::details-content {
+    height: 0; overflow: clip;
+    transition: height 200ms var(--ease), content-visibility 200ms var(--ease) allow-discrete;
+  }
+  .accordion[open]::details-content { height: auto; }
+}
+
 /* ================= Pills ================= */
 .pill {
   display: inline-flex; align-items: center; gap: var(--sp-2);
@@ -302,7 +329,7 @@ img, svg, canvas { display: block; }
   display: grid; grid-template-columns: 17.5rem minmax(0, 1fr) 17.5rem; gap: var(--sp-5);
 }
 .side { display: flex; flex-direction: column; gap: var(--sp-4); }
-.side > .card:last-child { flex: 1; }
+.side > .card:last-child:not(.accordion) { flex: 1; }
 .try-this { font-size: var(--fs-lead); font-weight: var(--fw-strong); line-height: var(--lh-snug); }
 .readout { display: flex; flex-direction: column; gap: var(--sp-1); }
 .readout-top { display: flex; justify-content: space-between; gap: var(--sp-2); }

@@ -8,6 +8,7 @@ import { JOURNEYS } from "../../../shared/journeys.js";
 import { cleanTopic } from "../../../shared/rank.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
+import { accordion } from "../ui/accordion.js";
 
 export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null, art = null } = {}) {
   const note = h("p", { class: "ask-note", role: "status" });
@@ -65,19 +66,32 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     }
   });
 
-  const journeysBlock = h("section", { class: "card ask-more", "aria-labelledby": "ask-journeys" },
-    h("h2", { class: "card__title", id: "ask-journeys" }, "Already know what you want to make?"),
-    h("p", { class: "muted small" }, "Pick one first. It's optional."),
-    h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
-  );
+  // Secondary: folded away, but one tap opens them. Opens by itself when a
+  // journey is already picked.
+  const journeysBlock = accordion({
+    id: "ask-journeys",
+    title: "Already know what you want to make?",
+    open: Boolean(session.lockedJourney),
+    children: [
+      h("p", { class: "muted small" }, "Pick one first. It's optional."),
+      h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
+    ],
+  });
+  journeysBlock.classList.add("ask-more");
 
-  const plugBlock = h("section", { class: "card ask-more", "aria-labelledby": "ask-plug" },
-    h("h2", { class: "card__title", id: "ask-plug" }, "Using a Spark-Plug?"),
-    h("div", { class: "plug-hint" },
+  // Opens by itself when a Spark-Plug (any gamepad) is plugged in.
+  const plugBlock = accordion({
+    id: "ask-plug",
+    title: "Using a Spark-Plug?",
+    open: [...(navigator.getGamepads?.() || [])].some(Boolean),
+    children: h("div", { class: "plug-hint" },
       h("span", { class: "dome", "aria-hidden": "true" }),
       h("span", { html: "Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
     ),
-  );
+  });
+  plugBlock.classList.add("ask-more");
+  const onPad = () => (plugBlock.open = true);
+  window.addEventListener("gamepadconnected", onPad);
 
   const el = studioShell({
     mainClass: "ask",
@@ -94,5 +108,5 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
       plugBlock,
     ],
   });
-  return { el, cleanup: off, submitButton: sparkIt };
+  return { el, cleanup: () => { off(); window.removeEventListener("gamepadconnected", onPad); }, submitButton: sparkIt };
 }

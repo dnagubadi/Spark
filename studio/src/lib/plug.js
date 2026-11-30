@@ -53,7 +53,8 @@ function onKey(e) {
     const [type, index, delta] = KEYS[k];
     emit(type === "nudge" ? { type, index, delta } : { type, index });
     e.preventDefault();
-  } else if (k === "enter" && !(e.target instanceof HTMLButtonElement) && e.target.tagName !== "A") {
+  } else if (k === "enter" && !(e.target instanceof HTMLButtonElement) && e.target.tagName !== "A" && e.target.tagName !== "SUMMARY") {
+    // (Enter on a button, link or accordion summary does its own thing, not Ignite.)
     emit({ type: "ignite" });
     e.preventDefault();
   } else if (k === "j" || k === "l") {

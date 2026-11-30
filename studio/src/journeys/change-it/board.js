@@ -4,6 +4,7 @@
 
 import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
+import { accordion } from "../../ui/accordion.js";
 import { createScene } from "./scene.js";
 import { STAGES } from "../../../../shared/change-it/menu.js";
 
@@ -19,6 +20,10 @@ function swatchAttrs(b) {
 }
 
 const STICKER_GLYPH = { star: "★", heart: "♥", spark: "✦", flower: "✿", bolt: "⚡" };
+
+// Sparks whose Ignite has been pressed at least once on this station: their
+// "what Ignite does" panel starts folded from then on.
+const ignitedOnce = new Set();
 
 export function changeItBoard(spark, { shell }) {
   const { content, controls } = spark;
@@ -107,12 +112,16 @@ export function changeItBoard(spark, { shell }) {
       b.label,
     ),
   );
+  // What Ignite will do: open on a first play, folded after the first Ignite.
+  const revealPanel = accordion({
+    id: "reveal",
+    title: content.reveal.title,
+    open: !ignitedOnce.has(spark.id),
+    children: h("p", {}, content.reveal.text),
+  });
   const right = h("aside", { class: "side", "aria-label": content.panelTitle },
     h("section", { class: "card" }, h("h2", { class: "eyebrow" }, content.panelTitle), h("div", { class: "swatches" }, swatches)),
-    h("section", { class: "card" },
-      h("h2", { class: "eyebrow" }, content.reveal.title),
-      h("p", {}, content.reveal.text),
-    ),
+    revealPanel,
   );
 
   // ----- actions -----
@@ -162,6 +171,10 @@ export function changeItBoard(spark, { shell }) {
 
   function ignite() {
     if (state.reveal) return;
+    if (!ignitedOnce.has(spark.id)) {
+      ignitedOnce.add(spark.id);
+      revealPanel.open = false;
+    }
     if (state.before) setCompare(false);
     state.reveal = { kind: controls.ignite.does, t: 0 };
     caption.replaceChildren(h("b", {}, `${controls.ignite.label}! `), "Watch closely…");

@@ -15,6 +15,7 @@ import {
 import { resolveSpark, saveAndShow } from "./play.js";
 import { createScene } from "../journeys/change-it/scene.js";
 import { studioShell } from "../ui/shell.js";
+import { accordion } from "../ui/accordion.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -95,15 +96,21 @@ export function remixScreen({ id }) {
       h("tbody", {}, rows),
     ),
   );
-  // A remix section: a card with a heading and a peach dot when you changed something in it.
-  const section = (key, title, ...children) => {
+  // A peach dot (and hidden words) on a section you changed something in.
+  const changedDot = (key) => {
     const dot = h("span", { class: "changed-dot", hidden: true }, h("span", { class: "sr-only" }, "(you changed something here)"));
     groupMarks[key] = (changed) => (dot.hidden = !changed);
-    return h("section", { class: "card", "aria-labelledby": `remix-${key}` },
-      h("h2", { class: "card__title remix-heading", id: `remix-${key}` }, title, dot),
+    return dot;
+  };
+  // Its look: always open.
+  const section = (key, title, ...children) =>
+    h("section", { class: "card", "aria-labelledby": `remix-${key}` },
+      h("h2", { class: "card__title remix-heading", id: `remix-${key}` }, title, changedDot(key)),
       children,
     );
-  };
+  // The control wiring folds: knobs and joystick open, buttons and Ignite closed.
+  const fold = (key, title, open, ...children) =>
+    accordion({ id: `remix-${key}`, title, open, extra: changedDot(key), children });
   const c = spark.controls;
 
   // ---- Name (left, under the preview) ----
@@ -142,7 +149,7 @@ export function remixScreen({ id }) {
 
   // ---- Knobs and joystick ----
   group = "knobs";
-  const knobsPanel = section("knobs", "Knobs and joystick", table("Knobs and joystick",
+  const knobsPanel = fold("knobs", "Knobs and joystick", true, table("Knobs and joystick",
     row("Joystick", textField(["controls", "joystick", "label"], "Joystick name", 22), selectField(["controls", "joystick", "does"], Object.keys(JOYSTICK_MOVES), "Joystick does"), ""),
     c.knobs.map((_, i) => row(`Knob ${i + 1}`,
       textField(["controls", "knobs", i, "label"], `Knob ${i + 1} name`),
@@ -154,7 +161,7 @@ export function remixScreen({ id }) {
   // ---- Buttons ----
   group = "buttons";
   const valueCells = c.buttons.map((_, i) => h("div", {}, buttonValueField(i)));
-  const buttonsPanel = section("buttons", "Buttons", table("Buttons",
+  const buttonsPanel = fold("buttons", "Buttons", false, table("Buttons",
     c.buttons.map((_, i) => row(`Button ${i + 1}`,
       textField(["controls", "buttons", i, "label"], `Button ${i + 1} name`, 16),
       selectField(["controls", "buttons", i, "does"], Object.keys(BUTTON_MOVES), `Button ${i + 1} does`, () => {
@@ -170,7 +177,7 @@ export function remixScreen({ id }) {
 
   // ---- Ignite ----
   group = "ignite";
-  const ignitePanel = section("ignite", "Ignite", table("Ignite",
+  const ignitePanel = fold("ignite", "Ignite", false, table("Ignite",
     row("Ignite", textField(["controls", "ignite", "label"], "Ignite name", 14), selectField(["controls", "ignite", "does"], Object.keys(REVEALS), "Ignite does"), ""),
   ));
 
