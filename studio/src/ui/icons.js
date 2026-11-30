@@ -32,6 +32,11 @@ const NAV_PATHS = {
   more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
 };
 
+// A simple folded paper plane, for the primary CTA.
+export function planeIcon(size = 24) {
+  return stroke(size, '<path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5l-7 19-4-8-8-4z"/>', 'class="cta__plane"');
+}
+
 export function navIcon(name, size = 22) {
   return stroke(size, NAV_PATHS[name] || NAV_PATHS.spark);
 }

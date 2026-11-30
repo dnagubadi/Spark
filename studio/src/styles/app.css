@@ -233,6 +233,55 @@ img, svg, canvas { display: block; }
 .btn[aria-pressed="true"] { background: var(--navy); color: var(--cream); }
 .btn-row { display: flex; gap: var(--sp-3); flex-wrap: wrap; justify-content: center; }
 
+/* ---- The primary CTA (ui/cta.js): win label + flying paper plane ----
+   Quiet on purpose: navy, no glow, no gradient, no bounce. The motion is the
+   delight. Win state = hover, keyboard focus, a touch press, or Ignite. */
+.cta {
+  min-height: var(--tap-lg); padding: 0 var(--sp-5) 0 var(--sp-6);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3);
+  border: 0; border-radius: var(--radius-md);
+  background: var(--navy); color: var(--cream);
+  font-size: var(--fs-body); font-weight: var(--fw-strong); line-height: var(--lh-snug);
+  text-decoration: none; cursor: pointer;
+  transition: background 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.cta--xl { min-height: 4.5rem; padding-inline: var(--sp-6) var(--sp-5); font-size: var(--fs-lead); }
+.cta--block { width: 100%; }
+/* Both labels share one grid cell, so the button sizes to the wider one and
+   never jumps when they swap. */
+.cta__labels { display: grid; overflow: hidden; }
+.cta__label, .cta__win {
+  grid-area: 1 / 1; white-space: nowrap; text-align: center;
+  transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+}
+.cta__win { transform: translateY(100%); opacity: 0; }
+/* The plane flies inside a small clipping window. */
+.cta__icon { width: 1.5em; height: 1.5em; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+.cta__plane { width: 1.2em; height: 1.2em; }
+
+.cta:is(:hover, :focus-visible, .is-winning):not(.is-busy) {
+  background: #2a3d66; box-shadow: inset 0 0 0 2px var(--yellow);
+}
+.cta:focus-visible { box-shadow: inset 0 0 0 2px var(--yellow), 0 0 0 9px var(--navy); }
+.cta:is(:hover, :focus-visible, .is-winning):not(.is-busy) .cta__label { transform: translateY(-100%); opacity: 0; }
+.cta:is(:hover, :focus-visible, .is-winning):not(.is-busy) .cta__win { transform: none; opacity: 1; }
+.cta:is(:hover, :focus-visible, .is-winning):not(.is-busy) .cta__plane { animation: plane-away 1.4s var(--ease) infinite; }
+@keyframes plane-away {
+  0%   { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45%  { transform: translate(140%, -140%) rotate(-12deg); opacity: 0; } /* flies off top-right */
+  46%  { transform: translate(-140%, 140%) rotate(0); opacity: 0; }      /* hops to bottom-left */
+  100% { transform: translate(0, 0) rotate(0); opacity: 1; }             /* glides back in */
+}
+/* Busy ("Sparking…"): no win state, no plane. */
+.cta.is-busy { cursor: progress; opacity: 0.85; }
+.cta.is-busy .cta__icon { visibility: hidden; }
+/* Reduced motion: the words still swap (instantly), the plane stays put.
+   tokens.css shortens every animation to 1ms, which would make an endless
+   loop flicker, so the plane's animation is switched off outright. */
+@media (prefers-reduced-motion: reduce) {
+  .cta .cta__plane { animation: none !important; }
+}
+
 .chip {
   min-height: 3.25rem; padding: 0 var(--sp-5);
   border-radius: var(--pill); border: 2px solid var(--line);

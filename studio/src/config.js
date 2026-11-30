@@ -16,6 +16,18 @@ export const CONFIG = {
   // Bigger text).
   showRail: true,
 
+  // The primary button on each screen swaps to a "win" label when you hover,
+  // focus or press it. Tune these after playtests: short and friendly.
+  ctaWins: {
+    "Spark it": "Let's go!",
+    "Make this Spark": "Here we go!",
+    "Save": "Keep it!",
+    "Save to today's gallery": "Looking good!",
+    "All done, next explorer!": "High five!",
+    "Make it a Change It": "Let's go!",
+    "Make a new Spark": "Let's go!",
+  },
+
   // Ideas on the Ask screen.
   ideas: ["volcanoes", "pottery", "a water bottle", "sea turtles", "rollercoasters", "thunderstorms"],
   tryAnotherIdeas: ["pizza", "the moon", "skateboards", "dinosaurs", "drums"],

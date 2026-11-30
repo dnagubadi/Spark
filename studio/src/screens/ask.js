@@ -9,6 +9,7 @@ import { cleanTopic } from "../../../shared/rank.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
 import { accordion } from "../ui/accordion.js";
+import { ctaButton } from "../ui/cta.js";
 
 export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null, art = null } = {}) {
   const note = h("p", { class: "ask-note", role: "status" });
@@ -26,10 +27,11 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
       return;
     }
     session.topic = t;
+    sparkIt.setBusy(true);
     go("/sorting");
   }
 
-  const sparkIt = h("button", { class: "btn btn-primary btn-lg", type: "submit" }, "Spark it");
+  const sparkIt = ctaButton({ label: "Spark it", type: "submit", size: "xl" });
 
   // The Ask card is the screen: the topic field, Spark it, and the note right under the field.
   const form = h("form", { class: "card card--feature ask-card", onsubmit: (e) => { e.preventDefault(); submit(); } },
@@ -55,7 +57,11 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
   // Spark-Plug: Knob 1 scrolls the ideas, Ignite sparks it.
   let pick = -1;
   const off = onPlug((e) => {
-    if (e.type === "ignite") submit(pick >= 0 && !input.value.trim() ? ideas[pick] : undefined);
+    // Ignite shows the Spark it win state first, then sparks it.
+    if (e.type === "ignite") {
+      const topic = pick >= 0 && !input.value.trim() ? ideas[pick] : undefined;
+      sparkIt.fire(() => submit(topic));
+    }
     const step = e.type === "nudge" && e.index === 0 ? Math.sign(e.delta) : 0;
     const abs = e.type === "knob" && e.index === 0 ? Math.min(ideas.length - 1, Math.floor((e.value / 101) * ideas.length)) : null;
     if (step || abs !== null) {

@@ -16,6 +16,7 @@ import { resolveSpark, saveAndShow } from "./play.js";
 import { createScene } from "../journeys/change-it/scene.js";
 import { studioShell } from "../ui/shell.js";
 import { accordion } from "../ui/accordion.js";
+import { ctaButton } from "../ui/cta.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -217,7 +218,7 @@ export function remixScreen({ id }) {
     actions: [
       undo,
       h("button", { class: "btn", type: "button", onclick: () => finish(false) }, "Play it"),
-      h("button", { class: "btn btn-primary", type: "button", onclick: () => finish(true) }, "Save to today's gallery"),
+      ctaButton({ label: "Save to today's gallery", onclick: () => finish(true) }),
     ],
     mainClass: "remix",
     main: [

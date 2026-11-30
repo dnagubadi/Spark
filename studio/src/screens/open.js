@@ -7,6 +7,7 @@ import { findByCode } from "../lib/store.js";
 import { normalizeSpark } from "../../../shared/spark-format.js";
 import { studioShell } from "../ui/shell.js";
 import { friendlyFace } from "../ui/icons.js";
+import { ctaButton } from "../ui/cta.js";
 
 export async function openScreen({ packed }) {
   try {
@@ -38,7 +39,7 @@ function problem(title, lead) {
       h("h1", {}, title),
       h("p", { class: "lead" }, lead),
       h("div", { class: "btn-row" },
-        h("a", { class: "btn btn-primary btn-lg", href: "#/ask" }, "Make a new Spark"),
+        ctaButton({ label: "Make a new Spark", href: "#/ask" }),
       ),
     ),
   });

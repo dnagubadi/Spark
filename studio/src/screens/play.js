@@ -7,6 +7,7 @@ import { journeyById } from "../../../shared/journeys.js";
 import { BOARDS } from "../journeys/index.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
+import { ctaButton } from "../ui/cta.js";
 
 // Find the Spark a route means: "working" is the one in progress, anything else
 // is an id in Today's Sparks.
@@ -44,7 +45,7 @@ export function playScreen({ id }) {
     actions: [
       h("a", { class: "btn", href: "#/ask" }, "Start over"),
       h("a", { class: "btn", href: `#/remix/${id}` }, "Remix"),
-      h("button", { class: "btn btn-primary", type: "button", onclick: () => saveAndShow(spark) }, "Save"),
+      ctaButton({ label: "Save", onclick: () => saveAndShow(spark) }),
     ],
     mainClass: "play",
     main,

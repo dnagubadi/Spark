@@ -9,6 +9,7 @@ import { studioShell } from "../ui/shell.js";
 import { railIntent } from "../ui/rail.js";
 import { journeyIcon, plusIcon } from "../ui/icons.js";
 import { accordion } from "../ui/accordion.js";
+import { ctaButton } from "../ui/cta.js";
 
 function time(iso) {
   const d = new Date(iso);
@@ -55,7 +56,7 @@ function sharePanel(spark) {
     h("p", {}, "Scan with a grown-up's phone, or write down the code. Anyone with it can play and remix their own copy."),
     linkNote,
     h("div", { class: "share__done" },
-      h("button", { class: "btn btn-primary btn-lg", type: "button", onclick: nextExplorer }, "All done, next explorer!"),
+      ctaButton({ label: "All done, next explorer!", onclick: nextExplorer }),
       h("span", { class: "muted small" }, "The screen also resets by itself after 2 quiet minutes."),
     ),
   );

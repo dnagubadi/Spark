@@ -6,6 +6,7 @@ import { session } from "../lib/session.js";
 import { journeyById } from "../../../shared/journeys.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
+import { ctaButton } from "../ui/cta.js";
 
 export function soonScreen({ journey }) {
   const j = journeyById(journey);
@@ -19,7 +20,7 @@ export function soonScreen({ journey }) {
       h("div", { class: "btn-row" },
         session.rank && h("a", { class: "btn btn-lg", href: "#/ranked" }, "Back to the choices"),
         h("a", { class: "btn btn-lg", href: "#/ask" }, "Try another topic"),
-        h("button", { class: "btn btn-primary btn-lg", type: "button", onclick: () => go("/build/change-it") }, "Make it a Change It"),
+        ctaButton({ label: "Make it a Change It", onclick: () => go("/build/change-it") }),
       ),
     ),
   });

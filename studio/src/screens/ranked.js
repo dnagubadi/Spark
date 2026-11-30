@@ -6,11 +6,14 @@ import { session } from "../lib/session.js";
 import { journeyById, fitWord } from "../../../shared/journeys.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
+import { ctaButton } from "../ui/cta.js";
 
 function fitBadge(fit) {
   const dots = [1, 2, 3, 4, 5].map((n) => h("span", { class: n <= fit ? "on" : "" }));
   return h("span", { class: "fit" }, fitWord(fit), h("span", { class: "fit-dots", "aria-hidden": "true" }, dots));
 }
+
+const block = (el) => (el.classList.add("cta--block"), el);
 
 function startJourney(idea) {
   session.pickedIdea = `${idea.title}: ${idea.pitch}`;
@@ -32,7 +35,7 @@ function bestCard(idea) {
     h("p", { class: "idea-title" }, idea.title),
     h("p", { class: "idea-pitch" }, idea.pitch),
     h("div", { class: "idea-art", html: journeyIcon(j.id, 140) }),
-    h("button", { class: "btn btn-primary btn-lg", type: "button", onclick: () => startJourney(idea) }, "Make this Spark"),
+    block(ctaButton({ label: "Make this Spark", onclick: () => startJourney(idea) })),
   );
 }
 
