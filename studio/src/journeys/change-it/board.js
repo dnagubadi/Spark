@@ -20,7 +20,7 @@ function swatchStyle(b) {
 
 const STICKER_GLYPH = { star: "★", heart: "♥", spark: "✦", flower: "✿", bolt: "⚡" };
 
-export function changeItBoard(spark, { header }) {
+export function changeItBoard(spark, { shell }) {
   const { content, controls } = spark;
   const startColor = content.shape.color;
 
@@ -203,11 +203,10 @@ export function changeItBoard(spark, { header }) {
   };
   raf = requestAnimationFrame(tick);
 
-  const el = h("div", { class: "screen" },
-    header,
-    h("main", { id: "main", class: "board" }, left, stage, right),
+  const el = shell([
+    h("div", { class: "board" }, left, stage, right),
     strip.el,
-  );
+  ]);
 
   // p5 needs the stage in the page to measure it.
   let scene = null;

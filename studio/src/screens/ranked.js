@@ -3,7 +3,7 @@ import { h } from "../lib/dom.js";
 import { go } from "../lib/router.js";
 import { session } from "../lib/session.js";
 import { journeyById, fitWord } from "../../../shared/journeys.js";
-import { studioHeader, navLink } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
 
 function fitBadge(fit, size) {
@@ -41,21 +41,14 @@ export function rankedScreen() {
   const rank = session.rank;
   if (!rank) return go("/ask");
   const [best, ...rest] = rank.ideas;
-  const el = h("div", { class: "screen" },
-    studioHeader([navLink("#/sparks", "Today's Sparks")]),
-    h("main", { id: "main", class: "ranked" },
-      h("div", { class: "ranked-head" },
-        h("div", {},
-          h("h1", {}, `${rank.topic.charAt(0).toUpperCase()}${rank.topic.slice(1)} could become…`),
-          h("p", { class: "muted" }, "We sorted all five ways to play by how well they fit. Pick any one."),
-        ),
-        h("div", { style: { display: "flex", gap: "0.75rem", alignItems: "center" } },
-          rank.source === "offline" && h("span", { class: "mode-pill", title: "No AI connected, using built-in ideas" }, "Offline ideas"),
-          h("a", { class: "btn btn-lg", href: "#/ask" }, "Try another topic"),
-        ),
-      ),
+  return studioShell({
+    title: `${rank.topic.charAt(0).toUpperCase()}${rank.topic.slice(1)} could become…`,
+    badges: rank.source === "offline" && h("span", { class: "mode-pill", title: "No AI connected, using built-in ideas" }, "Offline ideas"),
+    actions: [h("a", { class: "btn", href: "#/ask" }, "Try another topic")],
+    mainClass: "ranked",
+    main: [
+      h("p", { class: "muted" }, "We sorted all five ways to play by how well they fit. Pick any one."),
       h("div", { class: "ranked-grid" }, card(best, true), h("div", { class: "ranked-rest" }, rest.map((i) => card(i, false)))),
-    ),
-  );
-  return el;
+    ],
+  });
 }

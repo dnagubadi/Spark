@@ -5,8 +5,8 @@ import { session } from "../lib/session.js";
 import { getSpark, saveSpark } from "../lib/store.js";
 import { journeyById } from "../../../shared/journeys.js";
 import { BOARDS } from "../journeys/index.js";
-import { biggerTextButton } from "../ui/header.js";
-import { logo, journeyIcon } from "../ui/icons.js";
+import { studioShell } from "../ui/shell.js";
+import { journeyIcon } from "../ui/icons.js";
 
 // Find the Spark a route means: "working" is the one in progress, anything else
 // is an id in Today's Sparks.
@@ -32,19 +32,22 @@ export function playScreen({ id }) {
   const j = journeyById(spark.journey);
   session.remixHistory = [];
 
-  const header = h("header", { class: "bar" },
-    h("div", { style: { display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" } },
-      h("a", { href: "#/ask", "aria-label": "Spark Studio home", html: logo() }),
-      h("h1", { class: "bar-title" }, spark.title),
+  // The board lays out its own columns; the shell gives it the rail and top bar.
+  const shell = (main) => studioShell({
+    rail: "compact",
+    screenClass: "screen--play",
+    title: spark.title,
+    badges: [
       h("span", { class: "badge", html: `${journeyIcon(j.id, 20)}<span>${j.name}</span>` }),
       spark.source === "offline" && h("span", { class: "mode-pill", title: "Drafted without AI, from Spark's built-in starters" }, "Offline draft"),
-    ),
-    h("nav", { "aria-label": "Spark" },
+    ],
+    actions: [
       h("a", { class: "btn", href: "#/ask" }, "Start over"),
       h("a", { class: "btn", href: `#/remix/${id}` }, "Remix"),
       h("button", { class: "btn btn-primary", type: "button", onclick: () => saveAndShow(spark) }, "Save"),
-      biggerTextButton(),
-    ),
-  );
-  return board(spark, { header });
+    ],
+    mainClass: "play",
+    main,
+  });
+  return board(spark, { shell });
 }

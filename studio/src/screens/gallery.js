@@ -5,7 +5,7 @@ import { listSparks, getSpark } from "../lib/store.js";
 import { shareLink, drawQR } from "../lib/share.js";
 import { nextExplorer } from "../lib/handoff.js";
 import { journeyById } from "../../../shared/journeys.js";
-import { studioHeader, navLink } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 import { journeyIcon, plusIcon } from "../ui/icons.js";
 
 const ART_BG = { "change-it": "#FFD9C2", "hear-it": "#D6EBFF", "catch-it": "#FFF0B3", "explore-it": "#DCE3F0", "build-it": "#FFF6EA" };
@@ -70,14 +70,13 @@ function codeForm() {
 export function galleryScreen({ id } = {}) {
   const sparks = listSparks();
   const selected = id ? getSpark(id) : null;
-  return h("div", { class: "screen" },
-    studioHeader([navLink("#/ask", "New Spark")]),
-    h("main", { id: "main", class: "gallery" },
+  return studioShell({
+    title: "Today's Sparks at this station",
+    actions: [h("a", { class: "btn btn-primary", href: "#/ask" }, "New Spark")],
+    mainClass: "gallery",
+    main: [
       h("div", { style: { display: "flex", flexDirection: "column", gap: "1.25rem" } },
-        h("div", {},
-          h("h1", { style: { fontSize: "2.75rem" } }, "Today's Sparks at this station"),
-          h("p", { class: "muted" }, "Everyone who visits today can play and remix these. Find yours by its name and picture."),
-        ),
+        h("p", { class: "muted" }, "Everyone who visits today can play and remix these. Find yours by its name and picture."),
         h("div", { class: "gallery-grid" },
           h("a", { class: "card-new", href: "#/ask", html: `${plusIcon()}<span>Make a new Spark</span>` }),
           sparks.map((s) => card(s, s.id === selected?.id)),
@@ -85,6 +84,6 @@ export function galleryScreen({ id } = {}) {
         sparks.length === 0 && h("p", { class: "empty" }, "No Sparks saved yet today. Make one and press Save to see it here."),
       ),
       selected ? sharePanel(selected) : codeForm(),
-    ),
-  );
+    ],
+  });
 }

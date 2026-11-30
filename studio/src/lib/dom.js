@@ -9,7 +9,14 @@ export function h(tag, attrs = {}, ...children) {
     if (value === false || value === null || value === undefined) continue;
     if (key.startsWith("on") && typeof value === "function") el.addEventListener(key.slice(2), value);
     else if (key === "html") el.innerHTML = value;
-    else if (key === "style" && typeof value === "object") Object.assign(el.style, value);
+    else if (key === "style" && typeof value === "object") {
+      // "--name" keys set CSS custom properties, so a Spark's own colors can
+      // reach the stylesheet without inline colors: style: { "--spark": "#F00" }
+      for (const [k, v] of Object.entries(value)) {
+        if (k.startsWith("--")) el.style.setProperty(k, v);
+        else el.style[k] = v;
+      }
+    }
     else if (key === "dataset") Object.assign(el.dataset, value);
     else el.setAttribute(key, value === true ? "" : value);
   }

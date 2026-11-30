@@ -6,7 +6,7 @@ import { onPlug } from "../lib/plug.js";
 import { CONFIG } from "../config.js";
 import { JOURNEYS } from "../../../shared/journeys.js";
 import { cleanTopic } from "../../../shared/rank.js";
-import { studioHeader, navLink } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
 
 export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null } = {}) {
@@ -61,9 +61,9 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     }
   });
 
-  const el = h("div", { class: "screen" },
-    studioHeader([navLink("#/sparks", "Today's Sparks")]),
-    h("main", { id: "main", class: "ask" },
+  const el = studioShell({
+    mainClass: "ask",
+    main: [
       h("h1", {}, heading),
       lead && h("p", { class: "lead" }, lead),
       form,
@@ -76,14 +76,11 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
         h("span", { class: "muted" }, "Already know what you want to make? Pick one first (optional):"),
         h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
       ),
-    ),
-    h("footer", { class: "foot" },
       h("div", { class: "plug-hint" },
         h("span", { class: "dome", "aria-hidden": "true" }),
         h("span", { html: "Using a Spark-Plug? Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
       ),
-      h("span", { class: "muted" }, "Saved Sparks go to this station's gallery for today."),
-    ),
-  );
+    ],
+  });
   return { el, cleanup: off };
 }

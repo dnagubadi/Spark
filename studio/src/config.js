@@ -11,6 +11,11 @@ export const CONFIG = {
   // ...then reset to the Ask screen after this many more.
   idleCountdownSeconds: 20,
 
+  // Open question: does a walk-up kid get lost with the left rail? false puts
+  // a few plain buttons back in the top bar instead (New Spark, Today's Sparks,
+  // Bigger text).
+  showRail: true,
+
   // Ideas on the Ask screen.
   ideas: ["volcanoes", "pottery", "a water bottle", "sea turtles", "rollercoasters", "thunderstorms"],
   tryAnotherIdeas: ["pizza", "the moon", "skateboards", "dinosaurs", "drums"],

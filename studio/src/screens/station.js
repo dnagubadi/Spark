@@ -3,7 +3,7 @@
 // the studio sends it with every AI request. Without it, the live site still
 // works, in offline mode.
 import { h } from "../lib/dom.js";
-import { studioHeader, navLink } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 import { getHealth, getStationCode, resetHealth, setStationCode } from "../lib/api.js";
 
 // Turn the server's health answer into one plain sentence.
@@ -48,9 +48,10 @@ export function stationScreen() {
 
   refresh();
 
-  return h("div", { class: "screen" },
-    studioHeader([navLink("#/ask", "Back to Ask")]),
-    h("main", { id: "main", class: "center" },
+  return studioShell({
+    actions: [h("a", { class: "btn", href: "#/ask" }, "Back to Ask")],
+    mainClass: "center",
+    main: [
       h("h1", {}, "Station setup"),
       h("p", { class: "lead" }, "Type the station code once on this computer. AI drafting only works on a station that has it."),
       h("form", { class: "ask-form", style: { width: "min(30rem, 100%)" }, onsubmit: save },
@@ -64,6 +65,6 @@ export function stationScreen() {
         ),
         status,
       ),
-    ),
-  );
+    ],
+  });
 }

@@ -5,7 +5,7 @@ import { session } from "../lib/session.js";
 import { decodeSpark } from "../lib/share.js";
 import { findByCode } from "../lib/store.js";
 import { normalizeSpark } from "../../../shared/spark-format.js";
-import { studioHeader } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 
 export async function openScreen({ packed }) {
   try {
@@ -30,12 +30,12 @@ export function codeScreen({ code }) {
 }
 
 function problem(title, lead) {
-  return h("div", { class: "screen" },
-    studioHeader(),
-    h("main", { id: "main", class: "center" },
+  return studioShell({
+    mainClass: "center",
+    main: [
       h("h1", {}, title),
       h("p", { class: "lead" }, lead),
       h("a", { class: "btn btn-primary btn-lg", href: "#/ask" }, "Make a new Spark"),
-    ),
-  );
+    ],
+  });
 }

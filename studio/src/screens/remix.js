@@ -11,8 +11,7 @@ import {
 } from "../../../shared/change-it/menu.js";
 import { resolveSpark, saveAndShow } from "./play.js";
 import { createScene } from "../journeys/change-it/scene.js";
-import { biggerTextButton } from "../ui/header.js";
-import { logo } from "../ui/icons.js";
+import { studioShell } from "../ui/shell.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -168,20 +167,16 @@ export function remixScreen({ id }) {
     },
   }, "Undo");
 
-  const el = h("div", { class: "screen" },
-    h("header", { class: "bar" },
-      h("div", { style: { display: "flex", alignItems: "center", gap: "1rem" } },
-        h("a", { href: "#/ask", "aria-label": "Spark Studio home", html: logo() }),
-        h("h1", { class: "bar-title" }, "Make it yours"),
-      ),
-      h("nav", { "aria-label": "Remix" },
-        undo,
-        h("button", { class: "btn", type: "button", onclick: () => finish(false) }, "Play it"),
-        h("button", { class: "btn btn-primary", type: "button", onclick: () => finish(true) }, "Save to today's gallery"),
-        biggerTextButton(),
-      ),
-    ),
-    h("main", { id: "main", class: "remix" },
+  const el = studioShell({
+    rail: "compact",
+    title: "Make it yours",
+    actions: [
+      undo,
+      h("button", { class: "btn", type: "button", onclick: () => finish(false) }, "Play it"),
+      h("button", { class: "btn btn-primary", type: "button", onclick: () => finish(true) }, "Save to today's gallery"),
+    ],
+    mainClass: "remix",
+    main: [
       h("div", { class: "remix-preview", style: { display: "flex", flexDirection: "column", gap: "1rem" } },
         h("div", { class: "legend" },
           h("span", {}, h("i", { style: { background: "#D6EBFF" } }), "AI drafted this"),
@@ -195,8 +190,8 @@ export function remixScreen({ id }) {
         lookPanel,
         h("p", { class: "muted", style: { fontSize: "1.0625rem" } }, "Every \"What it does\" list only holds moves Spark already knows, so a remix can't break the Spark."),
       ),
-    ),
-  );
+    ],
+  });
 
   // Keep edits if the kid leaves and comes back.
   session.working = spark;
