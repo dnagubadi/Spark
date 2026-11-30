@@ -5,8 +5,11 @@
 // Set ANTHROPIC_API_KEY in .dev.vars locally, or as a secret in Cloudflare Pages.
 // Optional: SPARK_MODEL to try a different model, SPARK_EFFORT (low | medium | high).
 
+// Only the SDK's main entry point is imported. Deep imports like
+// "@anthropic-ai/sdk/helpers/json-schema" broke the Cloudflare Pages Functions
+// bundle, so we send the schema ourselves and check the reply in check-json.js.
 import Anthropic from "@anthropic-ai/sdk";
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
+import { checkJSON, forAPI } from "./check-json.js";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
 
@@ -60,16 +63,17 @@ export async function askForJSON(env, { system, user, schema, maxTokens = 8000 }
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60_000 });
   try {
-    const response = await client.beta.messages.parse({
+    const response = await client.beta.messages.create({
       model: env.SPARK_MODEL || DEFAULT_MODEL,
       max_tokens: maxTokens,
       // If the main model declines, the API retries on a fallback model in the same call.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       // Low effort keeps the wait short for a kid standing at the station.
+      // format: structured outputs, so the reply has to be JSON matching `schema`.
       output_config: {
         effort: env.SPARK_EFFORT || "low",
-        format: jsonSchemaOutputFormat(schema),
+        format: { type: "json_schema", schema: forAPI(schema) },
       },
       system,
       messages: [{ role: "user", content: user }],
@@ -78,10 +82,23 @@ export async function askForJSON(env, { system, user, schema, maxTokens = 8000 }
     if (response.stop_reason === "refusal") {
       throw new SparkAIError("The AI declined this topic", { status: 422, kind: "refusal" });
     }
-    if (!response.parsed_output) {
+
+    // The JSON arrives as text. Join the text blocks, parse, then check it.
+    const text = response.content
+      .filter((block) => block.type === "text")
+      .map((block) => block.text)
+      .join("");
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
       throw new SparkAIError(`No JSON came back (stop reason: ${response.stop_reason})`);
     }
-    return response.parsed_output;
+    const problems = checkJSON(data, schema);
+    if (problems.length) {
+      throw new SparkAIError(`The AI's reply didn't match the schema: ${problems.slice(0, 3).join("; ")}`);
+    }
+    return data;
   } catch (err) {
     if (err instanceof SparkAIError) throw err;
     if (err instanceof Anthropic.AuthenticationError) {
