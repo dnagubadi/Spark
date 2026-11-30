@@ -518,6 +518,8 @@ img, svg, canvas { display: block; }
   box-shadow: var(--press); font-size: var(--fs-small); font-weight: var(--fw-strong); cursor: pointer;
 }
 .plug-btn > span { overflow: hidden; text-overflow: ellipsis; }
+/* With Bigger text on, labels wrap onto two lines instead of being cut off. */
+html[data-big="true"] .plug-btn { white-space: normal; line-height: 1.1; padding-block: var(--sp-1); }
 .plug-btn:active, .plug-btn.is-down { transform: translateY(3px); box-shadow: none; }
 .plug-btn[aria-pressed="true"] { background: var(--cream); border-width: 3px; }
 .ignite-ctl { align-items: center; }
