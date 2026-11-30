@@ -21,6 +21,7 @@ import { getSpark } from "../lib/store.js";
 import { JOURNEYS } from "../../../shared/journeys.js";
 import { journeyIcon, navIcon, logo } from "./icons.js";
 import { biggerTextButton } from "./header.js";
+import { CONFIG } from "../config.js";
 
 // Set before going to #/sparks so the gallery opens its share-code box.
 export const railIntent = { openCodeBox: false };
@@ -57,6 +58,41 @@ function group(id, title, items) {
   return h("section", { class: "rail__group", "aria-labelledby": `rail-${id}` },
     h("h2", { class: "rail__heading", id: `rail-${id}` }, title),
     h("ul", { class: "rail__list" }, items),
+  );
+}
+
+// Phones and small tablets (under 720px): the rail becomes a bottom tab bar
+// with the five most-used places. More opens Quick Actions for the rest.
+// Play and Remix stay in place but switch off when there's no Spark yet.
+export function tabbar({ busy = false } = {}) {
+  const path = currentPath();
+  const working = session.working;
+  const sparkId = workingRouteId(path);
+  const tab = ({ icon, label, href, current, off, onclick }) => {
+    const disabled = off || (busy && label !== "New");
+    return h("li", {},
+      h("a", {
+        class: "tabbar__item", href,
+        "aria-current": current ? "page" : null,
+        "aria-disabled": disabled ? "true" : null,
+        onclick: (e) => {
+          if (disabled) return e.preventDefault();
+          if (onclick) { e.preventDefault(); onclick(); }
+        },
+      }, h("span", { class: "rail__icon", html: navIcon(icon) }), h("span", {}, label)),
+    );
+  };
+  return h("nav", { class: "tabbar", "aria-label": "Studio" },
+    h("ul", {},
+      tab({ icon: "spark", label: "New", href: "#/ask", current: path === "/ask" }),
+      tab({ icon: "play", label: "Play", href: `#/play/${sparkId}`, current: path.startsWith("/play/"), off: !working }),
+      tab({ icon: "pencil", label: "Remix", href: `#/remix/${sparkId}`, current: path.startsWith("/remix/"), off: !working }),
+      tab({ icon: "grid", label: "Sparks", href: "#/sparks", current: path.startsWith("/sparks") }),
+      CONFIG.quickActions !== false && tab({
+        icon: "more", label: "More", href: "#",
+        onclick: async () => { const { openQuickActions } = await import("./quick-actions.js"); openQuickActions(); },
+      }),
+    ),
   );
 }
 

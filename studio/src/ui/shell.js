@@ -9,7 +9,7 @@
 
 import { h } from "../lib/dom.js";
 import { CONFIG } from "../config.js";
-import { rail as buildRail } from "./rail.js";
+import { rail as buildRail, tabbar } from "./rail.js";
 import { topbar } from "./topbar.js";
 
 export function studioShell({ title, badges, actions, main, mainClass = "", rail = "full", busy = false, screenClass = "" } = {}) {
@@ -19,5 +19,6 @@ export function studioShell({ title, badges, actions, main, mainClass = "", rail
       topbar({ title, badges, actions }),
       h("main", { id: "main", class: mainClass, "aria-busy": busy ? "true" : null }, main),
     ),
+    CONFIG.showRail && tabbar({ busy }),
   );
 }
