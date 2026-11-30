@@ -28,6 +28,8 @@ export function onPlug(fn) {
   return () => handlers.delete(fn);
 }
 function emit(event) {
+  // While Quick Actions is open the Spark-Plug does nothing (ui/quick-actions.js sets this).
+  if (document.body.dataset.modal === "open") return;
   window.dispatchEvent(new Event("spark-activity"));
   for (const fn of handlers) fn(event);
 }

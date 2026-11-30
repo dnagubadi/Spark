@@ -16,6 +16,9 @@ export const CONFIG = {
   // Bigger text).
   showRail: true,
 
+  // ⌘K / Ctrl+K Quick Actions and the "Jump to…" button in the top bar.
+  quickActions: true,
+
   // The primary button on each screen swaps to a "win" label when you hover,
   // focus or press it. Tune these after playtests: short and friendly.
   ctaWins: {
