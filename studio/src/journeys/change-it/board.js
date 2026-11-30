@@ -9,13 +9,13 @@ import { STAGES } from "../../../../shared/change-it/menu.js";
 
 const word = (k, v) => (v < 34 ? k.low : v > 66 ? k.high : "In between");
 
-function swatchStyle(b) {
-  if (b.does === "color") return { background: b.value };
-  if (b.does === "pattern") {
-    const bg = { speckles: "radial-gradient(#1B2A4A 3px, transparent 3px) 0 0/14px 14px, #FFF6EA", stripes: "repeating-linear-gradient(0deg, #1B2A4A 0 6px, #FFF6EA 6px 16px)", zigzag: "linear-gradient(135deg, #FFF6EA 25%, transparent 25%) -8px 0/16px 16px, linear-gradient(225deg, #FFF6EA 25%, transparent 25%) -8px 0/16px 16px, linear-gradient(315deg, #FFF6EA 25%, transparent 25%) 0 0/16px 16px, linear-gradient(45deg, #FFF6EA 25%, #1B2A4A 25%) 0 0/16px 16px", dots: "radial-gradient(#FF7A1A 4px, transparent 4px) 0 0/16px 16px, #D6EBFF" };
-    return { background: bg[b.value] || bg.speckles };
-  }
-  return { background: "#FFF0B3" };
+// A swatch shows what its button does: a color (the Spark's own value, passed
+// in as --swatch), a pattern (a class per pattern), or a sticker on yellow.
+const PATTERN_CLASSES = ["speckles", "stripes", "zigzag", "dots"];
+function swatchAttrs(b) {
+  if (b.does === "color") return { class: "swatch-dot", style: { "--swatch": b.value } };
+  if (b.does === "pattern") return { class: `swatch-dot swatch-dot--${PATTERN_CLASSES.includes(b.value) ? b.value : "speckles"}` };
+  return { class: "swatch-dot" };
 }
 
 const STICKER_GLYPH = { star: "★", heart: "♥", spark: "✦", flower: "✿", bolt: "⚡" };
@@ -63,7 +63,7 @@ export function changeItBoard(spark, { shell }) {
   // ----- left: try this + readouts -----
   const meters = controls.knobs.map((k, i) => {
     const value = h("span", {}, word(k, state.values[i]));
-    const bar = h("div", { style: { width: `${state.values[i]}%` } });
+    const bar = h("div", { style: { "--level": `${state.values[i]}%` } });
     const row = h("div", { class: "readout" },
       h("div", { class: "readout-top" }, h("b", {}, k.label), value),
       h("div", { class: "meter", "aria-hidden": "true" }, bar),
@@ -72,7 +72,7 @@ export function changeItBoard(spark, { shell }) {
   });
   const left = h("aside", { class: "side", "aria-label": "Shape" },
     h("section", { class: "card" }, h("h2", { class: "eyebrow eyebrow-warm" }, "Try this"), h("p", { class: "try-this" }, content.tryThis)),
-    h("section", { class: "card", style: { flex: "1" } },
+    h("section", { class: "card" },
       h("h2", { class: "eyebrow" }, `Your ${content.thing}`),
       meters.map((m) => m.row),
     ),
@@ -94,7 +94,7 @@ export function changeItBoard(spark, { shell }) {
     nowBtn.setAttribute("aria-pressed", String(!before));
   }
   const canvasBox = h("div", { class: "stage-canvas", role: "img", "aria-label": `Your ${content.thing}` });
-  const stage = h("div", { class: "stage", style: { background: STAGES[content.stage] } },
+  const stage = h("div", { class: "stage", style: { "--stage-bg": STAGES[content.stage] } },
     canvasBox,
     h("div", { class: "compare", role: "group", "aria-label": "Compare" }, beforeBtn, nowBtn),
     caption,
@@ -103,13 +103,13 @@ export function changeItBoard(spark, { shell }) {
   // ----- right: button choices + the reveal -----
   const swatches = controls.buttons.map((b, i) =>
     h("button", { class: "swatch", type: "button", "aria-pressed": "false", onclick: () => press(i) },
-      h("span", { class: "swatch-dot", style: swatchStyle(b), "aria-hidden": "true" }, b.does === "sticker" ? STICKER_GLYPH[b.value] : ""),
+      h("span", { ...swatchAttrs(b), "aria-hidden": "true" }, b.does === "sticker" ? STICKER_GLYPH[b.value] : ""),
       b.label,
     ),
   );
   const right = h("aside", { class: "side", "aria-label": content.panelTitle },
     h("section", { class: "card" }, h("h2", { class: "eyebrow" }, content.panelTitle), h("div", { class: "swatches" }, swatches)),
-    h("section", { class: "card", style: { flex: "1" } },
+    h("section", { class: "card" },
       h("h2", { class: "eyebrow" }, content.reveal.title),
       h("p", {}, content.reveal.text),
     ),
@@ -123,7 +123,7 @@ export function changeItBoard(spark, { shell }) {
     if (s.from === null) s.from = state.values[i];
     state.values[i] = v;
     meters[i].value.textContent = word(controls.knobs[i], v);
-    meters[i].bar.style.width = `${v}%`;
+    meters[i].bar.style.setProperty("--level", `${v}%`);
     if (state.revealDone) state.revealDone = null; // changed it again, reveal again
     clearTimeout(s.timer);
     s.timer = setTimeout(() => {

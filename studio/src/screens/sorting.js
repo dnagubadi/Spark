@@ -11,11 +11,12 @@ export function loadingView(title, lead) {
     rail: "compact",
     busy: true,
     mainClass: "center",
-    main: [
+    // Only one thing on screen while Spark thinks.
+    main: h("div", { class: "card message-card" },
       h("div", { class: "building-dots", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
       h("h1", {}, title),
       lead && h("p", { class: "lead" }, lead),
-    ],
+    ),
   });
 }
 

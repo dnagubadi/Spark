@@ -9,7 +9,7 @@ import { cleanTopic } from "../../../shared/rank.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
 
-export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null } = {}) {
+export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null, art = null } = {}) {
   const note = h("p", { class: "ask-note", role: "status" });
   const input = h("input", {
     id: "topic", class: "ask-input", type: "text", autocomplete: "off", maxlength: "60",
@@ -28,9 +28,13 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     go("/sorting");
   }
 
-  const form = h("form", { class: "ask-form", onsubmit: (e) => { e.preventDefault(); submit(); } },
+  const sparkIt = h("button", { class: "btn btn-primary btn-lg", type: "submit" }, "Spark it");
+
+  // The Ask card is the screen: the topic field, Spark it, and the note right under the field.
+  const form = h("form", { class: "card card--feature ask-card", onsubmit: (e) => { e.preventDefault(); submit(); } },
     h("label", { for: "topic" }, "Type anything. A thing, an animal, a hobby, a place."),
-    h("div", { class: "ask-row" }, input, h("button", { class: "btn btn-primary btn-xl", type: "submit" }, "Spark it")),
+    h("div", { class: "ask-row" }, input, sparkIt),
+    note,
   );
 
   const chips = ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => submit(idea) }, idea));
@@ -61,26 +65,34 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     }
   });
 
+  const journeysBlock = h("section", { class: "card ask-more", "aria-labelledby": "ask-journeys" },
+    h("h2", { class: "card__title", id: "ask-journeys" }, "Already know what you want to make?"),
+    h("p", { class: "muted small" }, "Pick one first. It's optional."),
+    h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
+  );
+
+  const plugBlock = h("section", { class: "card ask-more", "aria-labelledby": "ask-plug" },
+    h("h2", { class: "card__title", id: "ask-plug" }, "Using a Spark-Plug?"),
+    h("div", { class: "plug-hint" },
+      h("span", { class: "dome", "aria-hidden": "true" }),
+      h("span", { html: "Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
+    ),
+  );
+
   const el = studioShell({
     mainClass: "ask",
     main: [
+      art,
       h("h1", {}, heading),
       lead && h("p", { class: "lead" }, lead),
       form,
-      note,
       h("div", { class: "ask-section" },
         h("span", {}, "Or tap an idea:"),
         h("div", { class: "chip-row" }, chips),
       ),
-      h("div", { class: "ask-section" },
-        h("span", { class: "muted" }, "Already know what you want to make? Pick one first (optional):"),
-        h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
-      ),
-      h("div", { class: "plug-hint" },
-        h("span", { class: "dome", "aria-hidden": "true" }),
-        h("span", { html: "Using a Spark-Plug? Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
-      ),
+      journeysBlock,
+      plugBlock,
     ],
   });
-  return { el, cleanup: off };
+  return { el, cleanup: off, submitButton: sparkIt };
 }

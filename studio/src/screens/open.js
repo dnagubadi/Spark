@@ -6,6 +6,7 @@ import { decodeSpark } from "../lib/share.js";
 import { findByCode } from "../lib/store.js";
 import { normalizeSpark } from "../../../shared/spark-format.js";
 import { studioShell } from "../ui/shell.js";
+import { friendlyFace } from "../ui/icons.js";
 
 export async function openScreen({ packed }) {
   try {
@@ -32,10 +33,13 @@ export function codeScreen({ code }) {
 function problem(title, lead) {
   return studioShell({
     mainClass: "center",
-    main: [
+    main: h("div", { class: "card message-card" },
+      h("div", { html: friendlyFace() }),
       h("h1", {}, title),
       h("p", { class: "lead" }, lead),
-      h("a", { class: "btn btn-primary btn-lg", href: "#/ask" }, "Make a new Spark"),
-    ],
+      h("div", { class: "btn-row" },
+        h("a", { class: "btn btn-primary btn-lg", href: "#/ask" }, "Make a new Spark"),
+      ),
+    ),
   });
 }

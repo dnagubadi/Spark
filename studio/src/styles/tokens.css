@@ -37,15 +37,6 @@
   --fw-body: 400;
   --fw-strong: 700;
 
-  /* Old names, kept for one commit while screens move to the scale above. */
-  --text-xs: var(--fs-label);
-  --text-sm: var(--fs-small);
-  --text-md: var(--fs-body);
-  --text-lg: var(--fs-lead);
-  --text-xl: 2rem;
-  --text-2xl: 3rem;
-  --text-3xl: 4.5rem;
-
   /* ---- Spacing scale ---- */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;

@@ -38,8 +38,8 @@ export function playScreen({ id }) {
     screenClass: "screen--play",
     title: spark.title,
     badges: [
-      h("span", { class: "badge", html: `${journeyIcon(j.id, 20)}<span>${j.name}</span>` }),
-      spark.source === "offline" && h("span", { class: "mode-pill", title: "Drafted without AI, from Spark's built-in starters" }, "Offline draft"),
+      h("span", { class: "pill pill--journey", html: `${journeyIcon(j.id, 20)}<span>${j.name}</span>` }),
+      spark.source === "offline" && h("span", { class: "pill pill--mode", title: "Drafted without AI, from Spark's built-in starters" }, "Offline draft"),
     ],
     actions: [
       h("a", { class: "btn", href: "#/ask" }, "Start over"),

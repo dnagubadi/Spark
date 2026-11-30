@@ -12,15 +12,15 @@ export function soonScreen({ journey }) {
   if (!j) return go("/ask");
   return studioShell({
     mainClass: "center",
-    main: [
+    main: h("div", { class: "card message-card" },
       h("div", { html: journeyIcon(j.id, 120) }),
       h("h1", {}, `${j.name} is still being built`),
       h("p", { class: "lead" }, `${j.verb}. It's coming soon to Spark Studio. Want to make ${session.topic || "it"} a Change It Spark instead?`),
-      h("div", { style: { display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" } },
-        h("button", { class: "btn btn-primary btn-lg", type: "button", onclick: () => go("/build/change-it") }, "Make it a Change It"),
+      h("div", { class: "btn-row" },
         session.rank && h("a", { class: "btn btn-lg", href: "#/ranked" }, "Back to the choices"),
         h("a", { class: "btn btn-lg", href: "#/ask" }, "Try another topic"),
+        h("button", { class: "btn btn-primary btn-lg", type: "button", onclick: () => go("/build/change-it") }, "Make it a Change It"),
       ),
-    ],
+    ),
   });
 }
