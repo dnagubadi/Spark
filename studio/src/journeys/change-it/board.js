@@ -71,8 +71,8 @@ export function changeItBoard(spark, { header }) {
     return { row, value, bar };
   });
   const left = h("aside", { class: "side", "aria-label": "Shape" },
-    h("section", { class: "panel" }, h("h2", { class: "eyebrow eyebrow-warm" }, "Try this"), h("p", { class: "try-this" }, content.tryThis)),
-    h("section", { class: "panel", style: { flex: "1" } },
+    h("section", { class: "card" }, h("h2", { class: "eyebrow eyebrow-warm" }, "Try this"), h("p", { class: "try-this" }, content.tryThis)),
+    h("section", { class: "card", style: { flex: "1" } },
       h("h2", { class: "eyebrow" }, `Your ${content.thing}`),
       meters.map((m) => m.row),
     ),
@@ -108,8 +108,8 @@ export function changeItBoard(spark, { header }) {
     ),
   );
   const right = h("aside", { class: "side", "aria-label": content.panelTitle },
-    h("section", { class: "panel" }, h("h2", { class: "eyebrow" }, content.panelTitle), h("div", { class: "swatches" }, swatches)),
-    h("section", { class: "panel", style: { flex: "1" } },
+    h("section", { class: "card" }, h("h2", { class: "eyebrow" }, content.panelTitle), h("div", { class: "swatches" }, swatches)),
+    h("section", { class: "card", style: { flex: "1" } },
       h("h2", { class: "eyebrow" }, content.reveal.title),
       h("p", {}, content.reveal.text),
     ),

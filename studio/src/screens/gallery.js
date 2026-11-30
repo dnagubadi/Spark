@@ -19,19 +19,17 @@ function time(iso) {
 function card(spark, selected) {
   const j = journeyById(spark.journey);
   const remixed = JSON.stringify(spark.draft?.controls) !== JSON.stringify(spark.controls) || spark.draft?.title !== spark.title;
-  const art = h("div", { class: "card-art", style: { background: ART_BG[j.id] }, "aria-hidden": "true" },
+  const art = h("div", { class: "card__art", style: { background: ART_BG[j.id] }, "aria-hidden": "true" },
     h("div", { style: { width: "4.5rem", height: "4.5rem", borderRadius: "50%", background: spark.content?.shape?.color || "#FFFFFF", border: "3px solid #1B2A4A", display: "grid", placeItems: "center", color: "#1B2A4A" }, html: journeyIcon(j.id, 34) }),
   );
-  return h("article", { class: `card${selected ? " is-selected" : ""}` },
+  return h("article", { class: `card spark-card${selected ? " is-selected" : ""}` },
     art,
-    h("div", { class: "card-body" },
-      h("h2", {}, spark.title),
-      h("span", { class: "card-meta" }, [j.name, remixed && "remixed", time(spark.updatedAt)].filter(Boolean).join(" · ")),
-      h("div", { class: "card-actions" },
-        h("a", { class: "btn btn-primary", href: `#/play/${spark.id}` }, "Play"),
-        h("a", { class: "btn", href: `#/remix/${spark.id}` }, "Edit"),
-        h("a", { class: "btn", href: `#/sparks/${spark.id}`, "aria-current": selected ? "true" : null }, "Share"),
-      ),
+    h("h2", {}, spark.title),
+    h("span", { class: "card-meta" }, [j.name, remixed && "remixed", time(spark.updatedAt)].filter(Boolean).join(" · ")),
+    h("div", { class: "card__actions" },
+      h("a", { class: "btn btn-primary", href: `#/play/${spark.id}` }, "Play"),
+      h("a", { class: "btn", href: `#/remix/${spark.id}` }, "Edit"),
+      h("a", { class: "btn", href: `#/sparks/${spark.id}`, "aria-current": selected ? "true" : null }, "Share"),
     ),
   );
 }
@@ -63,7 +61,7 @@ function sharePanel(spark) {
 
 function codeForm() {
   const input = h("input", { id: "code", class: "input", type: "text", placeholder: "COMET-CLAY-42", autocomplete: "off", style: { textTransform: "uppercase" } });
-  return h("form", { class: "panel", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) go(`/code/${input.value.trim().toUpperCase()}`); } },
+  return h("form", { class: "card", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) go(`/code/${input.value.trim().toUpperCase()}`); } },
     h("label", { for: "code", class: "eyebrow" }, "Have a share code?"),
     h("div", { style: { display: "flex", gap: "0.5rem" } }, input, h("button", { class: "btn btn-primary", type: "submit" }, "Open")),
   );

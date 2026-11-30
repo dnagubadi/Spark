@@ -122,7 +122,7 @@ export function remixScreen({ id }) {
   const partsWrap = h("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem", padding: "0.5rem", borderRadius: "0.75rem" } }, partBoxes);
   fields.push({ el: partsWrap, path: ["content", "shape", "parts"] });
 
-  const lookPanel = h("section", { class: "panel" },
+  const lookPanel = h("section", { class: "card" },
     h("h2", { class: "eyebrow" }, "Its look"),
     h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "0.75rem" } },
       h("div", { class: "field" }, h("span", { class: "label" }, "Shape"), selectField(["content", "shape", "base"], Object.keys(BASES), "Shape")),
@@ -191,7 +191,7 @@ export function remixScreen({ id }) {
         h("div", { class: "field" }, h("label", { for: "remix-name" }, "Name"), nameField),
       ),
       h("div", { style: { display: "flex", flexDirection: "column", gap: "1rem" } },
-        h("section", { class: "panel" }, h("h2", { class: "eyebrow" }, "Controls"), h("div", { style: { overflowX: "auto" } }, controlsTable)),
+        h("section", { class: "card" }, h("h2", { class: "eyebrow" }, "Controls"), h("div", { style: { overflowX: "auto" } }, controlsTable)),
         lookPanel,
         h("p", { class: "muted", style: { fontSize: "1.0625rem" } }, "Every \"What it does\" list only holds moves Spark already knows, so a remix can't break the Spark."),
       ),
