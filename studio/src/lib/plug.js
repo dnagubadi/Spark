@@ -28,6 +28,8 @@ export function onPlug(fn) {
   return () => handlers.delete(fn);
 }
 function emit(event) {
+  // While Quick Actions is open the Spark-Plug does nothing (ui/quick-actions.js sets this).
+  if (document.body.dataset.modal === "open") return;
   window.dispatchEvent(new Event("spark-activity"));
   for (const fn of handlers) fn(event);
 }
@@ -53,7 +55,8 @@ function onKey(e) {
     const [type, index, delta] = KEYS[k];
     emit(type === "nudge" ? { type, index, delta } : { type, index });
     e.preventDefault();
-  } else if (k === "enter" && !(e.target instanceof HTMLButtonElement) && e.target.tagName !== "A") {
+  } else if (k === "enter" && !(e.target instanceof HTMLButtonElement) && e.target.tagName !== "A" && e.target.tagName !== "SUMMARY") {
+    // (Enter on a button, link or accordion summary does its own thing, not Ignite.)
     emit({ type: "ignite" });
     e.preventDefault();
   } else if (k === "j" || k === "l") {

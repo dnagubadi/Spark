@@ -6,10 +6,12 @@ import { onPlug } from "../lib/plug.js";
 import { CONFIG } from "../config.js";
 import { JOURNEYS } from "../../../shared/journeys.js";
 import { cleanTopic } from "../../../shared/rank.js";
-import { studioHeader, navLink } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
+import { accordion } from "../ui/accordion.js";
+import { ctaButton } from "../ui/cta.js";
 
-export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null } = {}) {
+export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null, art = null } = {}) {
   const note = h("p", { class: "ask-note", role: "status" });
   const input = h("input", {
     id: "topic", class: "ask-input", type: "text", autocomplete: "off", maxlength: "60",
@@ -25,12 +27,17 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
       return;
     }
     session.topic = t;
+    sparkIt.setBusy(true);
     go("/sorting");
   }
 
-  const form = h("form", { class: "ask-form", onsubmit: (e) => { e.preventDefault(); submit(); } },
+  const sparkIt = ctaButton({ label: "Spark it", type: "submit", size: "xl" });
+
+  // The Ask card is the screen: the topic field, Spark it, and the note right under the field.
+  const form = h("form", { class: "card card--feature ask-card", onsubmit: (e) => { e.preventDefault(); submit(); } },
     h("label", { for: "topic" }, "Type anything. A thing, an animal, a hobby, a place."),
-    h("div", { class: "ask-row" }, input, h("button", { class: "btn btn-primary btn-xl", type: "submit" }, "Spark it")),
+    h("div", { class: "ask-row" }, input, sparkIt),
+    note,
   );
 
   const chips = ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => submit(idea) }, idea));
@@ -50,7 +57,11 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
   // Spark-Plug: Knob 1 scrolls the ideas, Ignite sparks it.
   let pick = -1;
   const off = onPlug((e) => {
-    if (e.type === "ignite") submit(pick >= 0 && !input.value.trim() ? ideas[pick] : undefined);
+    // Ignite shows the Spark it win state first, then sparks it.
+    if (e.type === "ignite") {
+      const topic = pick >= 0 && !input.value.trim() ? ideas[pick] : undefined;
+      sparkIt.fire(() => submit(topic));
+    }
     const step = e.type === "nudge" && e.index === 0 ? Math.sign(e.delta) : 0;
     const abs = e.type === "knob" && e.index === 0 ? Math.min(ideas.length - 1, Math.floor((e.value / 101) * ideas.length)) : null;
     if (step || abs !== null) {
@@ -61,29 +72,47 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     }
   });
 
-  const el = h("div", { class: "screen" },
-    studioHeader([navLink("#/sparks", "Today's Sparks")]),
-    h("main", { id: "main", class: "ask" },
+  // Secondary: folded away, but one tap opens them. Opens by itself when a
+  // journey is already picked.
+  const journeysBlock = accordion({
+    id: "ask-journeys",
+    title: "Already know what you want to make?",
+    open: Boolean(session.lockedJourney),
+    children: [
+      h("p", { class: "muted small" }, "Pick one first. It's optional."),
+      h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
+    ],
+  });
+  journeysBlock.classList.add("ask-more");
+
+  // Opens by itself when a Spark-Plug (any gamepad) is plugged in.
+  const plugBlock = accordion({
+    id: "ask-plug",
+    title: "Using a Spark-Plug?",
+    open: [...(navigator.getGamepads?.() || [])].some(Boolean),
+    children: h("div", { class: "plug-hint" },
+      h("span", { class: "dome", "aria-hidden": "true" }),
+      h("span", { html: "Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
+    ),
+  });
+  plugBlock.classList.add("ask-more");
+  const onPad = () => (plugBlock.open = true);
+  window.addEventListener("gamepadconnected", onPad);
+
+  const el = studioShell({
+    mainClass: "ask",
+    main: [
+      art,
       h("h1", {}, heading),
       lead && h("p", { class: "lead" }, lead),
       form,
-      note,
       h("div", { class: "ask-section" },
         h("span", {}, "Or tap an idea:"),
         h("div", { class: "chip-row" }, chips),
       ),
-      h("div", { class: "ask-section" },
-        h("span", { class: "muted" }, "Already know what you want to make? Pick one first (optional):"),
-        h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
-      ),
-    ),
-    h("footer", { class: "foot" },
-      h("div", { class: "plug-hint" },
-        h("span", { class: "dome", "aria-hidden": "true" }),
-        h("span", { html: "Using a Spark-Plug? Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
-      ),
-      h("span", { class: "muted" }, "Saved Sparks go to this station's gallery for today."),
-    ),
-  );
-  return { el, cleanup: off };
+      journeysBlock,
+      plugBlock,
+    ],
+  });
+  return { el, cleanup: () => { off(); window.removeEventListener("gamepadconnected", onPad); }, submitButton: sparkIt };
 }

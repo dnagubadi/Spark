@@ -5,7 +5,9 @@ import { session } from "../lib/session.js";
 import { decodeSpark } from "../lib/share.js";
 import { findByCode } from "../lib/store.js";
 import { normalizeSpark } from "../../../shared/spark-format.js";
-import { studioHeader } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
+import { friendlyFace } from "../ui/icons.js";
+import { ctaButton } from "../ui/cta.js";
 
 export async function openScreen({ packed }) {
   try {
@@ -30,12 +32,15 @@ export function codeScreen({ code }) {
 }
 
 function problem(title, lead) {
-  return h("div", { class: "screen" },
-    studioHeader(),
-    h("main", { id: "main", class: "center" },
+  return studioShell({
+    mainClass: "center",
+    main: h("div", { class: "card message-card" },
+      h("div", { html: friendlyFace() }),
       h("h1", {}, title),
       h("p", { class: "lead" }, lead),
-      h("a", { class: "btn btn-primary btn-lg", href: "#/ask" }, "Make a new Spark"),
+      h("div", { class: "btn-row" },
+        ctaButton({ label: "Make a new Spark", href: "#/ask" }),
+      ),
     ),
-  );
+  });
 }

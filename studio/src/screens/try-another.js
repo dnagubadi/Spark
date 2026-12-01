@@ -7,12 +7,10 @@ import { session } from "../lib/session.js";
 
 export function tryAnotherScreen() {
   session.topic = "";
-  const view = askScreen({
+  return askScreen({
     ideas: CONFIG.tryAnotherIdeas,
     heading: "Hmm, let's try a different topic",
     lead: "That one is tricky to turn into a Spark. These ideas work great, or type your own.",
+    art: h("div", { html: friendlyFace() }),
   });
-  const main = view.el.querySelector("main");
-  main.prepend(h("div", { html: friendlyFace() }));
-  return view;
 }

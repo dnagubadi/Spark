@@ -1,26 +1,24 @@
 import { h } from "../lib/dom.js";
-import { logo } from "./icons.js";
 
-export function biggerTextButton() {
-  const root = document.documentElement;
-  const btn = h("button", {
-    class: "btn", type: "button", "aria-pressed": String(root.dataset.big === "true"),
-    onclick: () => {
-      const on = root.dataset.big !== "true";
-      root.dataset.big = String(on);
-      btn.setAttribute("aria-pressed", String(on));
-    },
-  }, "Bigger text");
-  return btn;
+// "Bigger text": everything is in rem, so one attribute on <html> scales the
+// whole studio. Every Bigger text control (rail, top bar fallback, Quick
+// Actions) stays in sync through the data-bigger attribute.
+export function isBigger() {
+  return document.documentElement.dataset.big === "true";
 }
 
-// The studio header: logo + name on the left, nav on the right.
-export function studioHeader(navItems = []) {
-  return h("header", { class: "bar" },
-    h("a", { class: "brand", href: "#/ask", html: `${logo()}<span class="brand-name">Spark Studio</span>` }),
-    h("nav", { "aria-label": "Studio" }, ...navItems, biggerTextButton()),
-  );
+export function toggleBigger() {
+  const on = !isBigger();
+  document.documentElement.dataset.big = String(on);
+  document.querySelectorAll("[data-bigger]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+  return on;
 }
 
-export const navLink = (href, label, primary = false) =>
-  h("a", { class: `btn${primary ? " btn-primary" : ""}`, href }, label);
+// A Bigger text toggle. `attrs` can add a class or trusted icon markup (html).
+export function biggerTextButton(attrs = {}, ...children) {
+  return h("button", {
+    class: "btn", type: "button", "data-bigger": "", "aria-pressed": String(isBigger()),
+    onclick: toggleBigger,
+    ...attrs,
+  }, ...(children.length ? children : ["Bigger text"]));
+}

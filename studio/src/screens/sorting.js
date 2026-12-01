@@ -4,17 +4,20 @@ import { go, currentPath } from "../lib/router.js";
 import { session } from "../lib/session.js";
 import { rankTopic } from "../lib/api.js";
 import { CONFIG } from "../config.js";
-import { studioHeader } from "../ui/header.js";
+import { studioShell } from "../ui/shell.js";
 
 export function loadingView(title, lead) {
-  return h("div", { class: "screen" },
-    studioHeader(),
-    h("main", { id: "main", class: "center", "aria-busy": "true" },
+  return studioShell({
+    rail: "compact",
+    busy: true,
+    mainClass: "center",
+    // Only one thing on screen while Spark thinks.
+    main: h("div", { class: "card message-card" },
       h("div", { class: "building-dots", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
       h("h1", {}, title),
       lead && h("p", { class: "lead" }, lead),
     ),
-  );
+  });
 }
 
 export function sortingScreen() {

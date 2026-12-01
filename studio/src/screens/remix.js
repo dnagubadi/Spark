@@ -1,6 +1,9 @@
 // 4 · REMIX: make it yours. Rename things and pick from the behavior menus.
 // Every "What it does" list only holds moves Spark already knows, so a remix
 // can't break the Spark. (Blockly blocks come later, built on the same menus.)
+//
+// Order matches how a kid remixes: name it, change its look, then the deeper
+// control wiring (knobs and joystick, buttons, Ignite).
 
 import { h, toast } from "../lib/dom.js";
 import { go } from "../lib/router.js";
@@ -11,8 +14,9 @@ import {
 } from "../../../shared/change-it/menu.js";
 import { resolveSpark, saveAndShow } from "./play.js";
 import { createScene } from "../journeys/change-it/scene.js";
-import { biggerTextButton } from "../ui/header.js";
-import { logo } from "../ui/icons.js";
+import { studioShell } from "../ui/shell.js";
+import { accordion } from "../ui/accordion.js";
+import { ctaButton } from "../ui/cta.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -31,14 +35,19 @@ export function remixScreen({ id }) {
   session.remixHistory ||= [];
   const history = session.remixHistory;
   const draft = spark.draft;
-  const fields = []; // { el, path } to refresh AI/changed marks
+  const fields = []; // { el, path, group } to refresh AI/changed marks
+  let group = "name"; // which section the next fields belong to
+  const groupMarks = {}; // group -> callback(changed?) for its section heading
 
   function mark() {
+    const changedGroups = new Set();
     for (const f of fields) {
       const changed = JSON.stringify(get(spark, f.path)) !== JSON.stringify(get(draft, f.path));
       f.el.classList.toggle("is-ai", !changed);
       f.el.classList.toggle("is-changed", changed);
+      if (changed) changedGroups.add(f.group);
     }
+    for (const [g, show] of Object.entries(groupMarks)) show(changedGroups.has(g));
   }
 
   function change(path, value) {
@@ -52,7 +61,7 @@ export function remixScreen({ id }) {
   function textField(path, label, max = 18) {
     const el = h("input", { class: "input", type: "text", value: get(spark, path), maxlength: String(max), "aria-label": label });
     el.addEventListener("change", () => change(path, el.value));
-    fields.push({ el, path });
+    fields.push({ el, path, group });
     return el;
   }
 
@@ -61,14 +70,14 @@ export function remixScreen({ id }) {
       options.map((o) => h("option", { value: o, selected: get(spark, path) === o }, say(o))),
     );
     el.addEventListener("change", () => { change(path, el.value); onPicked?.(el.value); });
-    fields.push({ el, path });
+    fields.push({ el, path, group });
     return el;
   }
 
   function colorField(path, label) {
-    const el = h("input", { class: "input", type: "color", value: get(spark, path), "aria-label": label, style: { padding: "0.25rem", width: "4.5rem" } });
+    const el = h("input", { class: "input input--color", type: "color", value: get(spark, path), "aria-label": label });
     el.addEventListener("change", () => change(path, el.value.toUpperCase()));
-    fields.push({ el, path });
+    fields.push({ el, path, group });
     return el;
   }
 
@@ -81,32 +90,38 @@ export function remixScreen({ id }) {
   }
 
   const row = (name, ...cells) => h("tr", {}, h("td", {}, name), cells.map((c) => h("td", {}, c)));
-  const c = spark.controls;
-
-  const valueCells = c.buttons.map((_, i) => h("div", {}, buttonValueField(i)));
-  const controlsTable = h("table", { class: "remix-table" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Control"), h("th", {}, "Its name"), h("th", {}, "What it does"), h("th", {}, ""))),
-    h("tbody", {},
-      row("Joystick", textField(["controls", "joystick", "label"], "Joystick name", 22), selectField(["controls", "joystick", "does"], Object.keys(JOYSTICK_MOVES), "Joystick does"), ""),
-      c.knobs.map((_, i) => row(`Knob ${i + 1}`,
-        textField(["controls", "knobs", i, "label"], `Knob ${i + 1} name`),
-        selectField(["controls", "knobs", i, "does"], Object.keys(KNOB_MOVES), `Knob ${i + 1} does`),
-        "",
-      )),
-      c.buttons.map((_, i) => row(`Button ${i + 1}`,
-        textField(["controls", "buttons", i, "label"], `Button ${i + 1} name`, 16),
-        selectField(["controls", "buttons", i, "does"], Object.keys(BUTTON_MOVES), `Button ${i + 1} does`, () => {
-          // A new kind of button needs a matching choice (a color, pattern or sticker).
-          const fresh = buttonValueField(i);
-          valueCells[i].replaceChildren(fresh);
-          mark();
-        }),
-        valueCells[i],
-      )),
-      row("Ignite", textField(["controls", "ignite", "label"], "Ignite name", 14), selectField(["controls", "ignite", "does"], Object.keys(REVEALS), "Ignite does"), ""),
+  const table = (caption, ...rows) => h("div", { class: "table-scroll" },
+    h("table", { class: "remix-table" },
+      h("caption", { class: "sr-only" }, caption),
+      h("thead", {}, h("tr", {}, h("th", {}, "Control"), h("th", {}, "Its name"), h("th", {}, "What it does"), h("th", {}, h("span", { class: "sr-only" }, "Choice")))),
+      h("tbody", {}, rows),
     ),
   );
+  // A peach dot (and hidden words) on a section you changed something in.
+  const changedDot = (key) => {
+    const dot = h("span", { class: "changed-dot", hidden: true }, h("span", { class: "sr-only" }, "(you changed something here)"));
+    groupMarks[key] = (changed) => (dot.hidden = !changed);
+    return dot;
+  };
+  // Its look: always open.
+  const section = (key, title, ...children) =>
+    h("section", { class: "card", "aria-labelledby": `remix-${key}` },
+      h("h2", { class: "card__title remix-heading", id: `remix-${key}` }, title, changedDot(key)),
+      children,
+    );
+  // The control wiring folds: knobs and joystick open, buttons and Ignite closed.
+  const fold = (key, title, open, ...children) =>
+    accordion({ id: `remix-${key}`, title, open, extra: changedDot(key), children });
+  const c = spark.controls;
 
+  // ---- Name (left, under the preview) ----
+  group = "name";
+  const nameField = textField(["title"], "Name", 32);
+  nameField.id = "remix-name";
+  nameField.dataset.autofocus = "";
+
+  // ---- Its look ----
+  group = "look";
   const partBoxes = Object.keys(PARTS).map((part) => {
     const box = h("input", { type: "checkbox", id: `part-${part}`, checked: spark.content.shape.parts.includes(part) });
     box.addEventListener("change", () => {
@@ -117,26 +132,55 @@ export function remixScreen({ id }) {
       }
       change(["content", "shape", "parts"], parts);
     });
-    return h("label", { for: `part-${part}`, style: { display: "inline-flex", alignItems: "center", gap: "0.375rem", minHeight: "3rem", padding: "0 0.75rem", borderRadius: "0.75rem", border: "2px solid #F0DCCB", background: "#FFFFFF", fontSize: "1.0625rem", fontWeight: "700" } }, box, say(part));
+    return h("label", { class: "part-chip", for: `part-${part}` }, box, say(part));
   });
-  const partsWrap = h("div", { style: { display: "flex", flexWrap: "wrap", gap: "0.5rem", padding: "0.5rem", borderRadius: "0.75rem" } }, partBoxes);
-  fields.push({ el: partsWrap, path: ["content", "shape", "parts"] });
+  const partsWrap = h("div", { class: "parts", role: "group", "aria-labelledby": "parts-label" }, partBoxes);
+  fields.push({ el: partsWrap, path: ["content", "shape", "parts"], group });
 
-  const lookPanel = h("section", { class: "panel" },
-    h("h2", { class: "eyebrow" }, "Its look"),
-    h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "0.75rem" } },
+  const lookPanel = section("look", "Its look",
+    h("div", { class: "look-grid" },
       h("div", { class: "field" }, h("span", { class: "label" }, "Shape"), selectField(["content", "shape", "base"], Object.keys(BASES), "Shape")),
       h("div", { class: "field" }, h("span", { class: "label" }, "Sits on"), selectField(["content", "shape", "stand"], Object.keys(STANDS), "Sits on")),
       h("div", { class: "field" }, h("span", { class: "label" }, "Background"), selectField(["content", "stage"], Object.keys(STAGES), "Background")),
       h("div", { class: "field" }, h("span", { class: "label" }, "Starting color"), colorField(["content", "shape", "color"], "Starting color")),
     ),
-    h("span", { class: "label", style: { fontWeight: "700" } }, `Parts (up to ${MAX_PARTS})`),
+    h("span", { class: "label", id: "parts-label" }, `Parts (up to ${MAX_PARTS})`),
     partsWrap,
   );
 
-  const nameField = textField(["title"], "Name", 32);
-  nameField.id = "remix-name";
-  nameField.dataset.autofocus = "";
+  // ---- Knobs and joystick ----
+  group = "knobs";
+  const knobsPanel = fold("knobs", "Knobs and joystick", true, table("Knobs and joystick",
+    row("Joystick", textField(["controls", "joystick", "label"], "Joystick name", 22), selectField(["controls", "joystick", "does"], Object.keys(JOYSTICK_MOVES), "Joystick does"), ""),
+    c.knobs.map((_, i) => row(`Knob ${i + 1}`,
+      textField(["controls", "knobs", i, "label"], `Knob ${i + 1} name`),
+      selectField(["controls", "knobs", i, "does"], Object.keys(KNOB_MOVES), `Knob ${i + 1} does`),
+      "",
+    )),
+  ));
+
+  // ---- Buttons ----
+  group = "buttons";
+  const valueCells = c.buttons.map((_, i) => h("div", {}, buttonValueField(i)));
+  const buttonsPanel = fold("buttons", "Buttons", false, table("Buttons",
+    c.buttons.map((_, i) => row(`Button ${i + 1}`,
+      textField(["controls", "buttons", i, "label"], `Button ${i + 1} name`, 16),
+      selectField(["controls", "buttons", i, "does"], Object.keys(BUTTON_MOVES), `Button ${i + 1} does`, () => {
+        // A new kind of button needs a matching choice (a color, pattern or sticker).
+        group = "buttons";
+        const fresh = buttonValueField(i);
+        valueCells[i].replaceChildren(fresh);
+        mark();
+      }),
+      valueCells[i],
+    )),
+  ));
+
+  // ---- Ignite ----
+  group = "ignite";
+  const ignitePanel = fold("ignite", "Ignite", false, table("Ignite",
+    row("Ignite", textField(["controls", "ignite", "label"], "Ignite name", 14), selectField(["controls", "ignite", "does"], Object.keys(REVEALS), "Ignite does"), ""),
+  ));
 
   // Live preview of the recipe.
   const previewBox = h("div", { class: "stage-canvas", role: "img", "aria-label": "Preview of your Spark" });
@@ -168,35 +212,33 @@ export function remixScreen({ id }) {
     },
   }, "Undo");
 
-  const el = h("div", { class: "screen" },
-    h("header", { class: "bar" },
-      h("div", { style: { display: "flex", alignItems: "center", gap: "1rem" } },
-        h("a", { href: "#/ask", "aria-label": "Spark Studio home", html: logo() }),
-        h("h1", { class: "bar-title" }, "Make it yours"),
-      ),
-      h("nav", { "aria-label": "Remix" },
-        undo,
-        h("button", { class: "btn", type: "button", onclick: () => finish(false) }, "Play it"),
-        h("button", { class: "btn btn-primary", type: "button", onclick: () => finish(true) }, "Save to today's gallery"),
-        biggerTextButton(),
-      ),
-    ),
-    h("main", { id: "main", class: "remix" },
-      h("div", { class: "remix-preview", style: { display: "flex", flexDirection: "column", gap: "1rem" } },
+  const el = studioShell({
+    rail: "compact",
+    title: "Make it yours",
+    actions: [
+      undo,
+      h("button", { class: "btn", type: "button", onclick: () => finish(false) }, "Play it"),
+      ctaButton({ label: "Save to today's gallery", onclick: () => finish(true) }),
+    ],
+    mainClass: "remix",
+    main: [
+      h("div", { class: "remix-preview" },
         h("div", { class: "legend" },
-          h("span", {}, h("i", { style: { background: "#D6EBFF" } }), "AI drafted this"),
-          h("span", {}, h("i", { style: { background: "#FFD9C2" } }), "You changed this"),
+          h("span", {}, h("i", { class: "legend__ai" }), "AI drafted this"),
+          h("span", {}, h("i", { class: "legend__changed" }), "You changed this"),
         ),
         preview,
         h("div", { class: "field" }, h("label", { for: "remix-name" }, "Name"), nameField),
       ),
-      h("div", { style: { display: "flex", flexDirection: "column", gap: "1rem" } },
-        h("section", { class: "panel" }, h("h2", { class: "eyebrow" }, "Controls"), h("div", { style: { overflowX: "auto" } }, controlsTable)),
+      h("div", { class: "remix-panels" },
         lookPanel,
-        h("p", { class: "muted", style: { fontSize: "1.0625rem" } }, "Every \"What it does\" list only holds moves Spark already knows, so a remix can't break the Spark."),
+        knobsPanel,
+        buttonsPanel,
+        ignitePanel,
+        h("p", { class: "muted small" }, "Every \"What it does\" list only holds moves Spark already knows, so a remix can't break the Spark."),
       ),
-    ),
-  );
+    ],
+  });
 
   // Keep edits if the kid leaves and comes back.
   session.working = spark;

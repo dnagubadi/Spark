@@ -90,7 +90,7 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
     h("div", { class: "ctl ctl-buttons" }, h("span", { class: "ctl-label" }, "BUTTONS"), h("div", { class: "plug-buttons" }, buttons)),
     h("div", { class: "ctl ignite-ctl" },
       h("span", { class: "ctl-label" }, "IGNITE"),
-      h("div", { style: { display: "flex", flexDirection: "column", alignItems: "center" } }, ignite, h("span", { class: "ignite-base", "aria-hidden": "true" })),
+      h("div", { class: "ignite-stack" }, ignite, h("span", { class: "ignite-base", "aria-hidden": "true" })),
       h("b", { class: "ctl-name" }, controls.ignite.label),
     ),
   );
