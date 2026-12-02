@@ -7,7 +7,5 @@ import { hasKey, isLocked, json, DEFAULT_MODEL } from "../../server/claude.js";
 
 export async function onRequestGet({ request, env }) {
   const locked = isLocked(request, env);
-  // TEMPORARY debug: envNames lists which variables this deployment can see
-  // (names only, never values). Remove once the live site's secrets are sorted.
-  return json({ ok: true, ai: hasKey(env) && !locked, model: env.SPARK_MODEL || DEFAULT_MODEL, locked, envNames: Object.keys(env) });
+  return json({ ok: true, ai: hasKey(env) && !locked, model: env.SPARK_MODEL || DEFAULT_MODEL, locked });
 }
