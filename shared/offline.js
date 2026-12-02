@@ -172,25 +172,12 @@ function capital(s) {
   return s.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-// Simple plurals only, so the template reads right: "volcanoes" -> "volcano",
-// "sea turtles" -> "turtle", "puppies" -> "puppy". Short words and words that
-// only look plural (octopus, tennis, glass) are left alone.
-export function singular(word) {
-  if (word.length <= 4 || /(us|is|ss)$/.test(word)) return word;
-  if (/ies$/.test(word)) return `${word.slice(0, -3)}y`;
-  if (/(s|x|z|ch|sh|o)es$/.test(word)) return word.slice(0, -2);
-  if (word.endsWith("s")) return word.slice(0, -1);
-  return word;
-}
-
-const article = (word) => (/^[aeiou]/i.test(word) ? "an" : "a");
-
 // A fill-in-the-blanks Change It for any topic.
 function template(topic) {
   const t = cleanTopic(topic).toLowerCase() || "thing";
-  const word = singular(t.split(" ").slice(-1)[0]);
+  const word = t.split(" ").slice(-1)[0];
   return {
-    title: `Design ${article(word)} ${capital(word)}`,
+    title: `Design a ${capital(word)}`,
     content: {
       thing: word,
       tryThis: "Turn Height all the way up.",

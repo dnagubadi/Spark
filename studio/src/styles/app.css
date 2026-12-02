@@ -287,7 +287,6 @@ img, svg, canvas { display: block; }
   border-radius: var(--pill); border: 2px solid var(--line);
   background: var(--peach); color: var(--navy);
   font-size: var(--fs-body); font-weight: var(--fw-strong); cursor: pointer;
-  white-space: nowrap; /* an idea never breaks across two lines */
 }
 .chip:hover { border-color: var(--navy); }
 .chip.is-highlight { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy); }

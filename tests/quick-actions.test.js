@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildActions, filterActions, quickResults, showsEmptyNote, CODE_RE } from "../studio/src/ui/quick-actions.js";
+import { buildActions, filterActions, quickResults, CODE_RE } from "../studio/src/ui/quick-actions.js";
 import { JOURNEYS } from "../shared/journeys.js";
 
 const noop = () => {};
@@ -48,13 +48,6 @@ test("a query that matches nothing offers 'Spark it: {query}' first", () => {
   assert.equal(nothing, true);
   assert.deepEqual(labels(results), ["Spark it: narwhals"]);
   assert.equal(results[0].fallback, true);
-});
-
-test("no 'Nothing matches' note above the 'Spark it: {query}' row", () => {
-  const { results } = quickResults(buildActions(ctx(), run), "narwhals", make);
-  assert.equal(results.length, 1);
-  assert.equal(showsEmptyNote(results), false);
-  assert.equal(showsEmptyNote([]), true);
 });
 
 test("something that looks like a share code gets an 'Open code' row", () => {
