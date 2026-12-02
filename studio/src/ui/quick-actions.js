@@ -92,6 +92,12 @@ export function quickResults(actions, query, make) {
   return { results, nothing };
 }
 
+// The "Nothing matches" note only shows when the list is truly empty. When the
+// only row is "Spark it: {query}", that row already says what Enter will do.
+export function showsEmptyNote(results) {
+  return results.length === 0;
+}
+
 // ---------------------------------------------------------------- browser parts
 
 const isMac = () => /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || "");
@@ -160,12 +166,12 @@ function iconFor(a) {
 
 function render() {
   const { input, list, empty } = open;
-  const { results, nothing } = quickResults(open.actions, input.value, MAKE);
+  const { results } = quickResults(open.actions, input.value, MAKE);
   open.results = results;
   open.active = results.length ? 0 : -1;
 
-  empty.hidden = !nothing;
-  if (nothing) empty.textContent = `Nothing matches. Press Enter to Spark it with "${input.value.trim()}".`;
+  empty.hidden = !showsEmptyNote(results);
+  empty.textContent = "Nothing matches.";
 
   // Group in the order the best matches came out.
   const groups = [];
