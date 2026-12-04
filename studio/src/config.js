@@ -7,6 +7,9 @@ export const CONFIG = {
   // false = the old Ranked screen (kid picks from all five), kept for testing.
   autoPickJourney: true,
 
+  // Little sound effects (lib/sfx.js). false = silent station.
+  sound: true,
+
   // Expo handoff: after this many quiet seconds, ask "Still exploring?"
   idleSeconds: 120,
   // ...then reset to the Ask screen after this many more.

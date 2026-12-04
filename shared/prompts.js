@@ -250,3 +250,84 @@ sentences teach one small true thing about the topic each time. Use bright, frie
     }`,
   };
 }
+
+// ---------- 3. Steps: content for steps 2 and 3, made in the background ----------
+// Every journey has 3 steps. /api/draft makes step 1 (fast). /api/steps makes
+// steps 2 and 3 while the kid plays step 1. The prompt gets the step 1 Spark so
+// steps 2 and 3 use the kid's own words.
+
+// A short summary of the step 1 Spark, for the steps prompts.
+export function sparkSummary(spark) {
+  const c = spark?.controls || {};
+  return JSON.stringify({
+    title: spark?.title,
+    thing: spark?.content?.thing,
+    knobs: (c.knobs || []).map((k) => ({ label: k.label, does: k.does, low: k.low, high: k.high, start: k.start })),
+    buttons: (c.buttons || []).map((b) => ({ label: b.label, does: b.does })),
+  }).slice(0, 1500);
+}
+
+export const CHANGE_IT_STEPS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["move", "show"],
+  properties: {
+    move: {
+      type: "object",
+      additionalProperties: false,
+      required: ["facts"],
+      properties: {
+        facts: {
+          type: "array",
+          description: "exactly 3 facts, one for each spark the kid collects",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["label", "text"],
+            properties: {
+              label: { type: "string", description: "1 or 2 words shown on the spark, like 'Hot rock'" },
+              text: { type: "string", description: "one true, surprising fact about the topic, under 20 words" },
+            },
+          },
+        },
+      },
+    },
+    show: {
+      type: "object",
+      additionalProperties: false,
+      required: ["challenges"],
+      properties: {
+        challenges: {
+          type: "array",
+          description: "exactly 3 match-the-shape rounds, easy to harder",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["say", "targets"],
+            properties: {
+              say: { type: "string", description: "under 10 words using the Spark's own knob words, like 'Make it tall and skinny!'" },
+              targets: {
+                type: "array",
+                description: "exactly 3 integers 0 to 100, one per knob in order; far from each knob's start on at least one knob",
+                items: { type: "integer" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+export function changeItStepsPrompt(topic, spark) {
+  return {
+    system: `${KID_RULES}
+
+You write steps 2 and 3 of a Change It Spark. The kid already shaped their thing in step 1.
+Step 2 ("Move it"): the thing rolls around a playground and collects 3 glowing sparks; each
+spark shows one fact. Step 3 ("Show it"): 3 rounds where a dashed outline shows a target shape
+and the kid turns the 3 knobs to match it. You never write code or game rules; you only write
+the facts, the round sentences and the target knob values.`,
+    user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}\nStep 1 Spark: ${sparkSummary(spark)}`,
+  };
+}

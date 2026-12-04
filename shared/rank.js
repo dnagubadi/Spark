@@ -2,7 +2,7 @@
 // sorted best fit first.
 
 import { JOURNEYS, JOURNEY_IDS } from "./journeys.js";
-import { text } from "./change-it/normalize.js";
+import { text } from "./clean.js";
 
 // A tiny first line of defence. The AI also judges kid safety (the "ok" flag).
 const BLOCKED = [

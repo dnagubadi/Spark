@@ -8,6 +8,7 @@ import "./styles/app.css";
 
 import { route, startRouter } from "./lib/router.js";
 import { startPlug } from "./lib/plug.js";
+import { armAudio } from "./lib/sfx.js";
 import { startIdle } from "./lib/idle.js";
 import { nextExplorer } from "./lib/handoff.js";
 import { askScreen } from "./screens/ask.js";
@@ -39,5 +40,6 @@ route("/station", stationScreen); // grown-ups only: unlocks AI on the expo stat
 
 startQuickActions();
 startPlug();
+armAudio();
 startIdle(nextExplorer);
 startRouter();

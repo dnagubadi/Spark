@@ -5,6 +5,7 @@
 import { JOURNEYS } from "./journeys.js";
 import { cleanTopic, normalizeRank, normalizeClassify } from "./rank.js";
 import { exampleFor } from "./topic-examples.js";
+import { normalizeSteps } from "./spark-format.js";
 
 const HINTS = {
   "hear-it": ["music", "drum", "song", "sound", "band", "guitar", "piano", "bird", "bottle", "voice", "whale", "rain", "thunder"],
@@ -233,3 +234,9 @@ export function offlineDraft(journey, topic) {
 }
 
 export const STARTER_TOPICS = ["pottery", "a birthday cake", "robots", "a water bottle"];
+
+// Steps 2 and 3 without AI: each journey's steps normalizer fills every missing
+// piece from the Spark's own words (its fact, knob sentences and knob labels).
+export function offlineSteps(spark) {
+  return normalizeSteps(spark, {});
+}

@@ -11,7 +11,7 @@
 //
 // Keyboard stand-in (ignored while typing in a text box):
 //   Knob 1: Q / W   Knob 2: A / S   Knob 3: Z / X   Buttons: 1 2 3 4
-//   Ignite: Enter   Joystick: J / L (left / right)
+//   Ignite: Enter   Joystick: J / L (left / right), I / K (up / down)
 
 // Pico firmware mapping. Change these if the CircuitPython code sends a different layout.
 export const GAMEPAD_MAP = {
@@ -61,6 +61,8 @@ function onKey(e) {
     e.preventDefault();
   } else if (k === "j" || k === "l") {
     emit({ type: "stick", x: k === "j" ? -1 : 1, y: 0 });
+  } else if (k === "i" || k === "k") {
+    emit({ type: "stick", x: 0, y: k === "i" ? -1 : 1 });
   }
 }
 
