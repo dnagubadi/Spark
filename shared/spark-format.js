@@ -31,12 +31,14 @@
 import { normalizeChangeIt, normalizeChangeItSteps, normalizeChangeItMade } from "./change-it/normalize.js";
 
 import { JOURNEY_IDS } from "./journeys.js";
+import { normalizeHearIt, normalizeHearItSteps, normalizeHearItMade } from "./hear-it/normalize.js";
 
 export const FORMAT = "spark/1";
 
 // Each journey's coded clean-up: body (step 1), steps (2 and 3), made (the kid's play).
 const JOURNEY_CODE = {
   "change-it": { body: normalizeChangeIt, steps: normalizeChangeItSteps, made: normalizeChangeItMade },
+  "hear-it": { body: normalizeHearIt, steps: normalizeHearItSteps, made: normalizeHearItMade },
 };
 
 export function canPlay(journey) {

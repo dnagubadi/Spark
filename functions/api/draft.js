@@ -3,11 +3,13 @@
 // The browser wraps the body into a full Spark (shared/spark-format.js).
 import { askForJSON, checkStation, json, readBody, SparkAIError } from "../../server/claude.js";
 import { CHANGE_IT_SCHEMA, changeItPrompt } from "../../shared/prompts.js";
+import { HEAR_IT_SCHEMA, hearItPrompt } from "../../shared/hear-it/prompts.js";
 import { cleanTopic, looksUnsafe } from "../../shared/rank.js";
 import { normalizeBody } from "../../shared/spark-format.js";
 
 const DRAFTERS = {
   "change-it": { prompt: changeItPrompt, schema: CHANGE_IT_SCHEMA },
+  "hear-it": { prompt: hearItPrompt, schema: HEAR_IT_SCHEMA },
 };
 
 export async function onRequestPost({ request, env }) {

@@ -4,11 +4,13 @@
 // by that journey's steps normalizer (shared/spark-format.js normalizeSteps).
 import { askForJSON, checkStation, json, readBody, SparkAIError } from "../../server/claude.js";
 import { CHANGE_IT_STEPS_SCHEMA, changeItStepsPrompt } from "../../shared/prompts.js";
+import { HEAR_IT_STEPS_SCHEMA, hearItStepsPrompt } from "../../shared/hear-it/prompts.js";
 import { cleanTopic, looksUnsafe } from "../../shared/rank.js";
 import { normalizeSpark, normalizeSteps } from "../../shared/spark-format.js";
 
 export const STEP_DRAFTERS = {
   "change-it": { prompt: changeItStepsPrompt, schema: CHANGE_IT_STEPS_SCHEMA },
+  "hear-it": { prompt: hearItStepsPrompt, schema: HEAR_IT_STEPS_SCHEMA },
 };
 
 export async function onRequestPost({ request, env }) {

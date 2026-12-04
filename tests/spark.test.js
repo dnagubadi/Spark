@@ -52,7 +52,7 @@ test("a Spark round-trips through the Spark format", () => {
   const again = normalizeSpark(JSON.parse(JSON.stringify(spark)));
   assert.deepEqual(again.controls, spark.controls);
   assert.throws(() => normalizeSpark({ format: "nope" }));
-  assert.throws(() => createSpark({ topic: "x", journey: "hear-it", body: {} }), /No coded framework/);
+  assert.throws(() => createSpark({ topic: "x", journey: "catch-it", body: {} }), /No coded framework/);
 });
 
 test("ranking always lists all five journeys, best first", () => {

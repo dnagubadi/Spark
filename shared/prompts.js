@@ -9,7 +9,7 @@ import {
   JOYSTICK_MOVES, REVEALS, STAGES,
 } from "./change-it/menu.js";
 
-const KID_RULES = `You write for curious kids aged about 7 to 12 at a museum-style station.
+export const KID_RULES = `You write for curious kids aged about 7 to 12 at a museum-style station.
 Use short, plain, friendly words. No scary, violent, gross or grown-up content.
 Never ask for or mention personal information. Never use brand names or real people.`;
 
@@ -110,7 +110,7 @@ set ok to false.`,
 
 // ---------- 2. Draft: fill in a Change It Spark ----------
 
-const menuLines = (obj) => Object.entries(obj).map(([k, v]) => `  ${k}: ${v}`).join("\n");
+export const menuLines = (obj) => Object.entries(obj).map(([k, v]) => `  ${k}: ${v}`).join("\n");
 
 export const CHANGE_IT_SCHEMA = {
   type: "object",
