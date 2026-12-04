@@ -46,3 +46,31 @@ export function normalizeRank(raw, topic) {
     ideas: list.map(({ order, ...rest }) => rest),
   };
 }
+
+// Clean up a classify answer (one journey picked). Adds `route`: the journey to
+// actually open. If the best fit isn't built yet, route to the built journey with
+// the highest score, and Change It if nothing else.
+//   { ok, topic, journey, fits: { id: 1..5 }, hook, route }
+export function normalizeClassify(raw, topic) {
+  const t = text(raw?.topic, cleanTopic(topic) || "your topic", 40).toLowerCase();
+  const fits = {};
+  for (const id of JOURNEY_IDS) {
+    const n = Math.round(Number(raw?.fits?.[id]));
+    fits[id] = n >= 1 && n <= 5 ? n : 2;
+  }
+  let journey = JOURNEY_IDS.includes(raw?.journey) ? raw.journey : null;
+  if (!journey) journey = JOURNEY_IDS.reduce((best, id) => (fits[id] > fits[best] ? id : best), "change-it");
+  const built = JOURNEYS.filter((j) => j.built);
+  let route = journey;
+  if (!JOURNEYS.find((j) => j.id === journey)?.built) {
+    route = built.reduce((best, j) => (!best || fits[j.id] > fits[best] ? j.id : best), null) || "change-it";
+  }
+  return {
+    ok: raw?.ok !== false && !looksUnsafe(topic),
+    topic: t,
+    journey,
+    fits,
+    hook: text(raw?.hook, `Let's play with ${t}!`, 80),
+    route,
+  };
+}

@@ -3,7 +3,8 @@
 // or a fill-in-the-blanks template. Good for demos and for testing the journey code.
 
 import { JOURNEYS } from "./journeys.js";
-import { cleanTopic, normalizeRank } from "./rank.js";
+import { cleanTopic, normalizeRank, normalizeClassify } from "./rank.js";
+import { exampleFor } from "./topic-examples.js";
 
 const HINTS = {
   "hear-it": ["music", "drum", "song", "sound", "band", "guitar", "piano", "bird", "bottle", "voice", "whale", "rain", "thunder"],
@@ -25,6 +26,21 @@ export function offlineRank(topic) {
     };
   });
   return normalizeRank({ ok: true, topic: t, ideas }, topic);
+}
+
+// Offline classify: a worked example if there is one, else the keyword hints.
+// Change It wins ties (it's the catch-all).
+export function offlineClassify(topic) {
+  const t = cleanTopic(topic).toLowerCase() || "your topic";
+  const ex = exampleFor(t);
+  const fits = {};
+  for (const j of JOURNEYS) {
+    const hit = (HINTS[j.id] || []).some((w) => t.includes(w));
+    fits[j.id] = hit ? (j.id === "change-it" ? 4 : 5) : j.id === "change-it" ? 3 : 2;
+  }
+  let journey = ex ? ex.journey : Object.keys(fits).reduce((a, b) => (fits[b] > fits[a] ? b : a), "change-it");
+  fits[journey] = 5;
+  return normalizeClassify({ ok: true, topic: t, journey, fits, hook: `Let's play with ${t}!` }, topic);
 }
 
 // ---------- Hand-written Change It starters ----------

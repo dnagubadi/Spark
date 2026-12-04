@@ -3,6 +3,7 @@
 // moves Spark already knows. normalize*() checks everything again afterwards.
 
 import { JOURNEYS, JOURNEY_IDS } from "./journeys.js";
+import { TOPIC_EXAMPLES } from "./topic-examples.js";
 import {
   BASES, PARTS, STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS,
   JOYSTICK_MOVES, REVEALS, STAGES,
@@ -56,6 +57,53 @@ ${list}
 
 If the topic isn't kid-safe or isn't something to explore (gibberish, a person's name, an insult),
 set ok to false and still return five gentle generic ideas.`,
+    user: `The kid typed: ${JSON.stringify(String(topic).slice(0, 80))}`,
+  };
+}
+
+// ---------- 1b. Classify: pick ONE journey (smaller and faster than rank) ----------
+//
+// Answer shape:
+// { "ok": true, "topic": "drums", "journey": "hear-it",
+//   "fits": { "change-it": 3, "hear-it": 5, "catch-it": 2, "explore-it": 1, "build-it": 2 },
+//   "hook": "Let's make a drum beat!" }
+
+export const CLASSIFY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["ok", "topic", "journey", "fits", "hook"],
+  properties: {
+    ok: { type: "boolean", description: "false if not kid-safe or not something to explore" },
+    topic: { type: "string", description: "the topic cleaned up in 1 to 4 words, lower case" },
+    journey: { type: "string", enum: JOURNEY_IDS, description: "the single best journey" },
+    fits: {
+      type: "object",
+      additionalProperties: false,
+      required: JOURNEY_IDS,
+      properties: Object.fromEntries(JOURNEY_IDS.map((id) => [id, { type: "integer", enum: [1, 2, 3, 4, 5] }])),
+    },
+    hook: { type: "string", description: "one excited sentence for the kid, under 12 words, like 'Let's shape your own volcano!'" },
+  },
+};
+
+export function classifyPrompt(topic) {
+  const list = JOURNEYS.map((j) => `- ${j.id} (${j.name}): ${j.verb}. About ${j.purpose || j.verb}.`).join("\n");
+  const examples = TOPIC_EXAMPLES.map((e) => `  ${e.topic} -> ${e.journey}`).join("\n");
+  return {
+    system: `${KID_RULES}
+
+Spark turns any topic into a small playable game called a Spark. Pick the ONE journey (game
+framework) that fits the kid's topic best, and score every journey from 1 to 5.
+
+Journeys:
+${list}
+
+Change It is the catch-all: if nothing else clearly fits, pick change-it.
+Worked examples:
+${examples}
+
+If the topic isn't kid-safe or isn't something to explore (gibberish, a person's name, an insult),
+set ok to false.`,
     user: `The kid typed: ${JSON.stringify(String(topic).slice(0, 80))}`,
   };
 }

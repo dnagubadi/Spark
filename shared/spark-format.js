@@ -17,6 +17,8 @@
 //   "draft": { title, content, controls }   the AI's first version, kept so Remix
 //                                           can show "AI drafted this" vs "You changed this"
 //   "createdAt", "updatedAt", "shareCode", "source": "ai" | "offline"
+//   "bestFit": "hear-it"          optional: the journey the AI thought fit best
+//                                 (it may not be built yet; Remix mentions it)
 // }
 //
 // "does" values always come from the journey's coded menu (shared/<journey>/menu.js).
@@ -45,7 +47,7 @@ function newId() {
 }
 
 // Wrap a drafted body into a full Spark.
-export function createSpark({ topic, journey, body, source = "ai" }) {
+export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
   const clean = normalizeBody(journey, body);
   const now = new Date().toISOString();
   return {
@@ -58,6 +60,7 @@ export function createSpark({ topic, journey, body, source = "ai" }) {
     controls: clean.controls,
     draft: structuredClone(clean),
     source,
+    ...(bestFit ? { bestFit } : {}),
     shareCode: null,
     createdAt: now,
     updatedAt: now,

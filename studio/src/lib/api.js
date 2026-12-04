@@ -1,8 +1,8 @@
 // Talks to the server functions in functions/api. If the AI isn't set up (no key,
 // no Wi-Fi), falls back to offline mode so the station keeps working.
 
-import { offlineRank, offlineDraft } from "../../../shared/offline.js";
-import { normalizeRank } from "../../../shared/rank.js";
+import { offlineRank, offlineDraft, offlineClassify } from "../../../shared/offline.js";
+import { normalizeRank, normalizeClassify } from "../../../shared/rank.js";
 
 // ---- Station code ---------------------------------------------------------------
 // On the live site, AI calls only work from the unlocked station. A grown-up types
@@ -86,6 +86,22 @@ export async function rankTopic(topic) {
     if (OFFLINE_OK.has(err.kind) || err instanceof TypeError) {
       console.warn("[spark] ranking offline:", err.message);
       return { ...offlineRank(topic), source: "offline" };
+    }
+    throw err;
+  }
+}
+
+export async function classifyTopic(topic) {
+  const { ai } = await getHealth();
+  if (!ai) return { ...offlineClassify(topic), source: "offline" };
+  try {
+    const data = await post("/api/classify", { topic });
+    return { ...normalizeClassify(data, topic), source: "ai" };
+  } catch (err) {
+    if (err.kind === "refusal") return { ...normalizeClassify({ ok: false }, topic), source: "ai" };
+    if (OFFLINE_OK.has(err.kind) || err instanceof TypeError) {
+      console.warn("[spark] classify offline:", err.message);
+      return { ...offlineClassify(topic), source: "offline" };
     }
     throw err;
   }
