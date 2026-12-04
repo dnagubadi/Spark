@@ -9,7 +9,7 @@ import { normalizeChangeIt } from "../shared/change-it/normalize.js";
 import { KNOB_IDS, BUTTON_IDS, PATTERNS, STICKERS, MAX_PARTS } from "../shared/change-it/menu.js";
 import { createSpark, normalizeSpark } from "../shared/spark-format.js";
 import { normalizeRank, looksUnsafe } from "../shared/rank.js";
-import { offlineRank, offlineDraft } from "../shared/offline.js";
+import { offlineRank, offlineDraft, singular } from "../shared/offline.js";
 import { JOURNEY_IDS } from "../shared/journeys.js";
 import { CHANGE_IT_SCHEMA, RANK_SCHEMA } from "../shared/prompts.js";
 
@@ -173,4 +173,16 @@ test("forAPI drops type beside enum and leaves the original alone", () => {
   assert.deepEqual(sent.properties.ideas.items.properties.journey.enum, JOURNEY_IDS);
   assert.equal(sent.properties.topic.type, "string");
   assert.equal(RANK_SCHEMA.properties.ideas.items.properties.journey.type, "string");
+});
+
+// ---- Offline template titles (shared/offline.js) ----
+test("offline template titles read like English", () => {
+  const title = (topic) => offlineDraft("change-it", topic).title;
+  assert.equal(title("volcanoes"), "Design a Volcano");
+  assert.equal(title("sea turtles"), "Design a Turtle");
+  assert.equal(title("octopus"), "Design an Octopus");
+  assert.equal(title("puppies"), "Design a Puppy");
+  for (const [word, one] of [["boxes", "box"], ["glass", "glass"], ["tennis", "tennis"], ["cats", "cats"], ["dinosaurs", "dinosaur"]]) {
+    assert.equal(singular(word), one, word);
+  }
 });
