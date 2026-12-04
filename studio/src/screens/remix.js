@@ -18,6 +18,7 @@ import { studioShell } from "../ui/shell.js";
 import { accordion } from "../ui/accordion.js";
 import { ctaButton } from "../ui/cta.js";
 import { journeySwitch } from "../ui/journey-switch.js";
+import { hearItRemixScreen } from "../journeys/hear-it/remix.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -29,6 +30,7 @@ function set(obj, path, value) {
 export function remixScreen({ id }) {
   const original = resolveSpark(id);
   if (!original) return go("/ask");
+  if (original.journey === "hear-it") return hearItRemixScreen(original);
   if (original.journey !== "change-it") return go(`/play/${id}`);
 
   let spark = structuredClone(original);

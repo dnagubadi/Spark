@@ -30,6 +30,7 @@ Run: `npm install`, then `npm run dev` (offline mode without a key; put `ANTHROP
 
 - Nov 16, 2026: working Change It prototype (now `prototype/change-it-v0.html`). Next: test 15 to 20 topics, tune the behavior menu, then deploy to Cloudflare around early December.
 - Nov 25, 2026: Spark Studio scaffold in `studio/`: Ask (topic + journey chips), AI ranking of all five journeys, Ranked, Try another topic, Change It end to end (p5.js), Remix form, Today's Sparks, Take it home (share code + QR link), next-explorer handoff with 2-minute idle reset, Spark-Plug gamepad + keyboard input, offline mode. Other four journeys show "coming soon".
+- Dec 4, 2026: the journey is auto-picked from the topic (`/api/classify`, `shared/topic-examples.js`). Every journey is 3 steps on a shared step host (`studio/src/journeys/step-host.js`), with steps 2 and 3 written in the background by `/api/steps`. Change It: Make it · Move it (Matter.js) · Show it. Hear It is built (Tone.js): Play it · Stack it · Match it. Catch It, Explore It and Build It are next (handoffs 06b to 06d).
 - Goal: the digital side running by the end of fall 2026; the Spark-Plug controller next semester.
 
 ---
