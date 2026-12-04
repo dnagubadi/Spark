@@ -17,26 +17,47 @@
 //   "draft": { title, content, controls }   the AI's first version, kept so Remix
 //                                           can show "AI drafted this" vs "You changed this"
 //   "createdAt", "updatedAt", "shareCode", "source": "ai" | "offline"
+//   "steps": { … }               optional: content for steps 2 and 3 (from /api/steps or
+//                                 offlineSteps). Saved so a Spark replays without AI.
+//   "made":  { … }               optional: what the kid made while playing (knob values,
+//                                 lanes, placed pieces…). Always re-checked by the
+//                                 journey's made normalizer; never trusted raw.
+//   "bestFit": "hear-it"          optional: the journey the AI thought fit best
+//                                 (it may not be built yet; Remix mentions it)
 // }
 //
 // "does" values always come from the journey's coded menu (shared/<journey>/menu.js).
 
-import { normalizeChangeIt } from "./change-it/normalize.js";
+import { normalizeChangeIt, normalizeChangeItSteps, normalizeChangeItMade } from "./change-it/normalize.js";
+
+import { JOURNEY_IDS } from "./journeys.js";
+import { normalizeHearIt, normalizeHearItSteps, normalizeHearItMade } from "./hear-it/normalize.js";
 
 export const FORMAT = "spark/1";
 
-const NORMALIZERS = {
-  "change-it": normalizeChangeIt,
+// Each journey's coded clean-up: body (step 1), steps (2 and 3), made (the kid's play).
+const JOURNEY_CODE = {
+  "change-it": { body: normalizeChangeIt, steps: normalizeChangeItSteps, made: normalizeChangeItMade },
+  "hear-it": { body: normalizeHearIt, steps: normalizeHearItSteps, made: normalizeHearItMade },
 };
 
 export function canPlay(journey) {
-  return journey in NORMALIZERS;
+  return journey in JOURNEY_CODE;
 }
 
 export function normalizeBody(journey, body) {
-  const fn = NORMALIZERS[journey];
-  if (!fn) throw new Error(`No coded framework for journey "${journey}" yet`);
-  return fn(body);
+  const code = JOURNEY_CODE[journey];
+  if (!code) throw new Error(`No coded framework for journey "${journey}" yet`);
+  return code.body(body);
+}
+
+// Steps 2 and 3 for a Spark (needs the Spark: steps use its knobs and words).
+export function normalizeSteps(spark, raw) {
+  return JOURNEY_CODE[spark.journey].steps(raw || {}, spark);
+}
+
+export function normalizeMade(spark, raw) {
+  return JOURNEY_CODE[spark.journey].made(raw || {}, spark);
 }
 
 function newId() {
@@ -45,7 +66,7 @@ function newId() {
 }
 
 // Wrap a drafted body into a full Spark.
-export function createSpark({ topic, journey, body, source = "ai" }) {
+export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
   const clean = normalizeBody(journey, body);
   const now = new Date().toISOString();
   return {
@@ -58,6 +79,7 @@ export function createSpark({ topic, journey, body, source = "ai" }) {
     controls: clean.controls,
     draft: structuredClone(clean),
     source,
+    ...(bestFit ? { bestFit } : {}),
     shareCode: null,
     createdAt: now,
     updatedAt: now,
@@ -69,11 +91,15 @@ export function normalizeSpark(spark) {
   if (!spark || spark.format !== FORMAT) throw new Error("That isn't a Spark file");
   const clean = normalizeBody(spark.journey, spark);
   const draft = spark.draft ? normalizeBody(spark.journey, spark.draft) : structuredClone(clean);
-  return {
+  const out = {
     ...spark,
     title: clean.title,
     content: clean.content,
     controls: clean.controls,
     draft,
   };
+  if (spark.steps) out.steps = normalizeSteps(out, spark.steps);
+  if (spark.made) out.made = normalizeMade(out, spark.made);
+  if (spark.bestFit && !JOURNEY_IDS.includes(spark.bestFit)) delete out.bestFit;
+  return out;
 }

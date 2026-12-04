@@ -17,6 +17,7 @@ import { createScene } from "../journeys/change-it/scene.js";
 import { studioShell } from "../ui/shell.js";
 import { accordion } from "../ui/accordion.js";
 import { ctaButton } from "../ui/cta.js";
+import { journeySwitch } from "../ui/journey-switch.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -236,6 +237,7 @@ export function remixScreen({ id }) {
         buttonsPanel,
         ignitePanel,
         h("p", { class: "muted small" }, "Every \"What it does\" list only holds moves Spark already knows, so a remix can't break the Spark."),
+        journeySwitch(spark),
       ),
     ],
   });

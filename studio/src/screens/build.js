@@ -13,16 +13,17 @@ export function buildScreen({ journey }) {
   if (!j || !session.topic) return go("/ask");
   if (!j.built) return go(`/soon/${journey}`);
   const here = currentPath();
-  const idea = session.rank?.ideas.find((i) => i.journey === journey);
+  const ranked = session.rank?.ideas.find((i) => i.journey === journey);
+  const idea = session.pick?.hook || (ranked ? `${ranked.title}: ${ranked.pitch}` : undefined);
   (async () => {
     try {
       const { body, source } = await draftSpark({
         topic: session.topic,
         journey,
-        idea: idea ? `${idea.title}: ${idea.pitch}` : undefined,
+        idea,
       });
       if (currentPath() !== here) return;
-      session.working = createSpark({ topic: session.topic, journey, body, source });
+      session.working = createSpark({ topic: session.topic, journey, body, source, bestFit: session.pick?.journey });
       go("/play/working");
     } catch (err) {
       console.error(err);
@@ -31,5 +32,5 @@ export function buildScreen({ journey }) {
       go("/try-another");
     }
   })();
-  return loadingView(`Drafting your ${j.name} Spark…`, `Spark is picking the shapes, words and controls for ${session.topic}.`);
+  return loadingView(`Making your ${session.topic} Spark…`);
 }

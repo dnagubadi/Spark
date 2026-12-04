@@ -1,8 +1,9 @@
 // Talks to the server functions in functions/api. If the AI isn't set up (no key,
 // no Wi-Fi), falls back to offline mode so the station keeps working.
 
-import { offlineRank, offlineDraft } from "../../../shared/offline.js";
-import { normalizeRank } from "../../../shared/rank.js";
+import { offlineRank, offlineDraft, offlineClassify, offlineSteps } from "../../../shared/offline.js";
+import { normalizeSteps } from "../../../shared/spark-format.js";
+import { normalizeRank, normalizeClassify } from "../../../shared/rank.js";
 
 // ---- Station code ---------------------------------------------------------------
 // On the live site, AI calls only work from the unlocked station. A grown-up types
@@ -91,6 +92,22 @@ export async function rankTopic(topic) {
   }
 }
 
+export async function classifyTopic(topic) {
+  const { ai } = await getHealth();
+  if (!ai) return { ...offlineClassify(topic), source: "offline" };
+  try {
+    const data = await post("/api/classify", { topic });
+    return { ...normalizeClassify(data, topic), source: "ai" };
+  } catch (err) {
+    if (err.kind === "refusal") return { ...normalizeClassify({ ok: false }, topic), source: "ai" };
+    if (OFFLINE_OK.has(err.kind) || err instanceof TypeError) {
+      console.warn("[spark] classify offline:", err.message);
+      return { ...offlineClassify(topic), source: "offline" };
+    }
+    throw err;
+  }
+}
+
 export async function draftSpark({ topic, journey, idea }) {
   const { ai } = await getHealth();
   if (!ai) return { body: offlineDraft(journey, topic), source: "offline" };
@@ -103,5 +120,23 @@ export async function draftSpark({ topic, journey, idea }) {
       return { body: offlineDraft(journey, topic), source: "offline" };
     }
     throw err;
+  }
+}
+
+// Steps 2 and 3, fetched in the background while the kid plays step 1. Never
+// fails: no AI, an error, or more than `waitMs` -> offline steps.
+export async function fetchSteps(spark, { waitMs = 8000 } = {}) {
+  const offline = () => offlineSteps(spark);
+  const { ai } = await getHealth();
+  if (!ai) return { steps: offline(), source: "offline" };
+  const slim = { title: spark.title, journey: spark.journey, content: spark.content, controls: spark.controls };
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), waitMs));
+  try {
+    const data = await Promise.race([post("/api/steps", { topic: spark.topic, journey: spark.journey, spark: slim }), timeout]);
+    if (!data) return { steps: offline(), source: "offline" };
+    return { steps: normalizeSteps(spark, data.steps), source: "ai" };
+  } catch (err) {
+    console.warn("[spark] steps offline:", err.message);
+    return { steps: offline(), source: "offline" };
   }
 }

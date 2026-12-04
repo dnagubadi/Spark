@@ -424,6 +424,55 @@ img, svg, canvas { display: block; }
 .swatch-dot--dots { background: radial-gradient(#ff7a1a 4px, transparent 4px) 0 0 / 16px 16px, #d6ebff; }
 .swatch[aria-pressed="true"] .swatch-dot { outline: 4px solid var(--navy); outline-offset: 3px; }
 
+/* ---- Steps: progress bar + step views (every journey) ---- */
+.progress {
+  display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap;
+  padding: var(--sp-4) var(--gutter) 0;
+}
+.progress ol { display: flex; gap: var(--sp-2); list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.progress li { flex: 1; min-width: 0; }
+.progress-seg {
+  width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: var(--sp-2);
+  padding: 0 var(--sp-4); border-radius: var(--radius-lg); border: 2px solid var(--navy);
+  background: var(--white); color: var(--navy); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-strong);
+  cursor: pointer;
+}
+.progress-seg:disabled { cursor: default; }
+.progress-seg:not(.is-current):not(.is-done):disabled { opacity: 0.6; border-style: dashed; }
+.progress-num {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none;
+  border-radius: 50%; border: 2px solid var(--navy); background: var(--cream);
+}
+/* The current step: a thick outline and a filled number (never color alone). */
+.progress-seg.is-current { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.progress-seg.is-current .progress-num { background: var(--navy); color: var(--cream); }
+.progress-seg.is-done .progress-num { background: var(--yellow); }
+.progress-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress-next { min-height: var(--tap); }
+.step { display: flex; flex-direction: column; }
+.board--two { grid-template-columns: 17.5rem minmax(0, 1fr); }
+.step--move .stage { margin: var(--sp-5) var(--gutter) 0; min-height: 32rem; justify-content: flex-start; }
+.step--move .caption { margin-left: 12rem; }
+.step-count {
+  position: absolute; z-index: 1; top: var(--sp-4); left: var(--sp-4); margin: 0;
+  padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); background: var(--cream);
+  font-weight: var(--fw-strong);
+}
+.step-say { font-size: var(--fs-lead); font-weight: var(--fw-strong); line-height: var(--lh-snug); }
+.step-stars { font-weight: var(--fw-strong); }
+.closeness { font-weight: var(--fw-strong); }
+@media (max-width: 720px) {
+  .progress-name { display: none; }
+  .progress-seg { justify-content: center; }
+  .board--two { grid-template-columns: 1fr; }
+}
+
+/* ---- Remix: try it another way ---- */
+.switch-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--sp-2); }
+.switch-item > *, .switch-item.is-off { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.switch-btn { width: 100%; min-height: var(--tap); padding: var(--sp-3); border: 2px solid var(--navy); border-radius: var(--radius-md); background: var(--white); font: inherit; cursor: pointer; text-align: left; }
+.switch-item.is-off { padding: var(--sp-3); border: 2px dashed var(--line); border-radius: var(--radius-md); }
+
 /* ---- Remix ---- */
 .remix {
   padding: var(--sp-5) var(--gutter) var(--sp-6);

@@ -1,10 +1,14 @@
 // Station settings. Change these to try the open design questions.
 
 export const CONFIG = {
-  // Open question: should the AI pick the journey for a brand-new kid?
-  // false = show the Ranked screen (kid picks; matches the Nov 24 decision).
-  // true  = skip straight to the best-fit journey that's built (kid can still Remix).
-  autoPickJourney: false,
+  // Should the AI pick the journey? (Dec 1 direction: yes.)
+  // true  = /api/classify picks one journey; an unbuilt best fit goes to the best
+  //         built one, and the Spark remembers bestFit for Remix.
+  // false = the old Ranked screen (kid picks from all five), kept for testing.
+  autoPickJourney: true,
+
+  // Little sound effects (lib/sfx.js). false = silent station.
+  sound: true,
 
   // Expo handoff: after this many quiet seconds, ask "Still exploring?"
   idleSeconds: 120,

@@ -2,7 +2,7 @@
 import { h } from "../lib/dom.js";
 import { go, currentPath } from "../lib/router.js";
 import { session } from "../lib/session.js";
-import { rankTopic } from "../lib/api.js";
+import { rankTopic, classifyTopic } from "../lib/api.js";
 import { CONFIG } from "../config.js";
 import { studioShell } from "../ui/shell.js";
 
@@ -20,9 +20,46 @@ export function loadingView(title, lead) {
   });
 }
 
+// Every pick is logged on this station, so the topic -> journey data can be
+// exported later (into Supabase) as Spark's categorization data.
+function logPick(pick) {
+  try {
+    const log = JSON.parse(localStorage.getItem("spark.topicLog") || "[]");
+    log.push({ topic: pick.topic, journey: pick.journey, route: pick.route, source: pick.source, at: new Date().toISOString() });
+    localStorage.setItem("spark.topicLog", JSON.stringify(log.slice(-500)));
+  } catch {
+    // storage blocked: skip the log
+  }
+}
+
 export function sortingScreen() {
   if (!session.topic) return go("/ask");
   const here = currentPath();
+  const view = loadingView(`Thinking about ${session.topic}…`);
+
+  if (CONFIG.autoPickJourney && !session.lockedJourney) {
+    (async () => {
+      let pick;
+      try {
+        pick = await classifyTopic(session.topic);
+      } catch (err) {
+        console.error(err);
+        pick = null;
+      }
+      if (currentPath() !== here) return;
+      session.pick = pick;
+      if (!pick || !pick.ok) return go("/try-another");
+      logPick(pick);
+      // Let the kid see that Spark "decided" for a moment.
+      const title = view.querySelector?.("h1");
+      if (title) title.textContent = pick.hook;
+      setTimeout(() => {
+        if (currentPath() === here) go(`/build/${pick.route}`);
+      }, 600);
+    })();
+    return view;
+  }
+
   (async () => {
     let rank;
     try {
@@ -35,11 +72,7 @@ export function sortingScreen() {
     session.rank = rank;
     if (!rank || !rank.ok) return go("/try-another");
     if (session.lockedJourney) return go(`/build/${session.lockedJourney}`);
-    if (CONFIG.autoPickJourney) {
-      const best = rank.ideas.find((i) => i.built);
-      if (best) return go(`/build/${best.journey}`);
-    }
     go("/ranked");
   })();
-  return loadingView(`Thinking about ${session.topic}…`, "Spark is finding the best ways to play with it.");
+  return view;
 }

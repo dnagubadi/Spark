@@ -52,6 +52,62 @@ function seeded(n, seed = 7) {
 const SPECKS = seeded(90);
 const SNOW = seeded(40, 11);
 
+// ---------- Playground (step 2) ----------
+export const VIEW = { w: 1000, h: 560 }; // logical size of the step 2 playground
+export const POSE_UNIT = 120;           // how big the thing is drawn in the playground
+
+// How big the thing's body is, in the same units the drawing uses. Step 2 uses
+// this so the physics body matches the drawing.
+export function measure(s, unit) {
+  const m = { ...NEUTRAL, ...s.moves };
+  const bodyH = unit * (HEIGHT[s.base] || 1) * (0.55 + m["stretch-tall"] * 0.9);
+  const bodyW = unit * 0.62 * (0.5 + m["stretch-wide"] * 1.0);
+  return { bodyW, bodyH };
+}
+
+// world items: { kind: "block", x, y, w, h, angle, color } (x, y = center)
+//              { kind: "pad", ... same, bouncy }
+//              { kind: "spark", x, y, r, label }
+function drawWorld(p, ctx, world) {
+  for (const it of world) {
+    if (it.kind === "spark") {
+      const pulse = 1 + 0.12 * Math.sin(p.millis() / 250 + it.x);
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.fillStyle = "rgba(255,210,63,0.35)";
+      ctx.beginPath(); ctx.arc(0, 0, it.r * 1.5 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFD23F"; ctx.strokeStyle = "#1B2A4A"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4, r = i % 2 ? it.r * 0.45 : it.r;
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (it.label) {
+        ctx.font = "600 20px 'Atkinson Hyperlegible Next', sans-serif";
+        ctx.textAlign = "center";
+        const w = ctx.measureText(it.label).width + 16;
+        ctx.fillStyle = "#FFF6EA"; ctx.fillRect(-w / 2, it.r + 8, w, 28);
+        ctx.fillStyle = "#1B2A4A"; ctx.fillText(it.label, 0, it.r + 29);
+      }
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.angle || 0);
+      ctx.fillStyle = it.color || (it.kind === "pad" ? "#FF7A1A" : "#33415C");
+      ctx.fillRect(-it.w / 2, -it.h / 2, it.w, it.h);
+      if (it.kind === "pad") {
+        ctx.strokeStyle = "#1B2A4A"; ctx.lineWidth = 3;
+        for (let x = -it.w / 2 + 12; x < it.w / 2; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, -it.h / 2); ctx.lineTo(x + 8, it.h / 2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+}
+
 export function createScene(container, getState) {
   let particles = [];
 
@@ -70,10 +126,40 @@ export function createScene(container, getState) {
   };
 
   function draw(p, s) {
-    const ctx = p.drawingContext;
     const W = p.width, H = p.height;
     p.clear();
     p.background(s.stageColor);
+
+    // Playground mode (Change It step 2): the world is in fixed logical units
+    // (VIEW), scaled to fit the canvas, and the thing is drawn at its physics pose.
+    if (s.pose) {
+      const ctx = p.drawingContext;
+      const sc = Math.min(W / VIEW.w, H / VIEW.h);
+      ctx.save();
+      ctx.translate((W - VIEW.w * sc) / 2, (H - VIEW.h * sc) / 2);
+      ctx.scale(sc, sc);
+      drawWorld(p, ctx, s.world || []);
+      const { bodyH } = measure(s, POSE_UNIT);
+      drawThing(p, { ...s, stand: "none", tilt: 0 }, {
+        cx: s.pose.x, baseY: s.pose.y + bodyH / 2, unit: POSE_UNIT, angle: s.pose.angle, W: VIEW.w, H: VIEW.h, bob: false,
+      });
+      ctx.restore();
+      return;
+    }
+
+    const groundY = H * 0.74;
+    const unit = Math.min(W * 0.42, H * 0.5);
+    drawThing(p, s, { cx: W / 2, groundY, unit, W, H });
+    // Step 3's "match it" target: the same thing at the target knob values,
+    // drawn as a dashed outline only.
+    if (s.ghost) drawThing(p, { ...s, ...s.ghost, reveal: null, revealDone: null, pattern: null, stickers: [] }, { cx: W / 2, groundY, unit, W, H, outline: true });
+  }
+
+  // Draw the thing. opts: { cx, groundY | baseY, unit, W, H, angle?, outline?, bob? }
+  function drawThing(p, s, opts) {
+    const ctx = p.drawingContext;
+    const { W, H, unit, cx } = opts;
+    const groundY = opts.groundY ?? opts.baseY;
 
     const m = { ...NEUTRAL, ...s.moves };
     const reveal = s.reveal;
@@ -81,16 +167,12 @@ export function createScene(container, getState) {
     const k = reveal ? ease(rt / 2.2) : 0; // reveal progress 0..1
 
     // ----- size -----
-    const groundY = H * 0.74;
-    const unit = Math.min(W * 0.42, H * 0.5);
-    let bodyH = unit * HEIGHT[s.base] * (0.55 + m["stretch-tall"] * 0.9);
+    let { bodyH, bodyW } = measure(s, unit);
     if (reveal?.kind === "bake") bodyH *= 1 + 0.08 * k;
-    const bodyW = unit * 0.62 * (0.5 + m["stretch-wide"] * 1.0);
-    const floats = s.stand === "none";
+    const floats = s.stand === "none" && opts.bob !== false;
     const bob = floats ? Math.sin(p.millis() / 600) * 6 : 0;
     const standLift = s.stand === "pedestal" ? H * 0.12 : s.stand === "wheel" ? 10 : s.stand === "plate" ? 6 : 0;
-    const baseY = groundY - standLift - (s.parts.includes("legs") ? 18 : 0) - (s.parts.includes("wheels") ? 14 : 0) + bob;
-    const cx = W / 2;
+    const baseY = opts.baseY ?? groundY - standLift - (s.parts.includes("legs") ? 18 : 0) - (s.parts.includes("wheels") ? 14 : 0) + bob;
 
     // ----- outline -----
     const profile = PROFILES[s.base];
@@ -123,10 +205,27 @@ export function createScene(container, getState) {
     for (let i = N; i >= 0; i--) body.lineTo(cx + pts[i][1], yAt(pts[i][0]));
     body.closePath();
 
+    if (opts.outline) {
+      ctx.save();
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#1B2A4A";
+      ctx.stroke(body);
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
-    ctx.translate(cx, baseY);
-    ctx.rotate(s.tilt * 0.22);
-    ctx.translate(-cx, -baseY);
+    if (opts.angle !== undefined) {
+      const midY = baseY - bodyH / 2;
+      ctx.translate(cx, midY);
+      ctx.rotate(opts.angle);
+      ctx.translate(-cx, -midY);
+    } else {
+      ctx.translate(cx, baseY);
+      ctx.rotate(s.tilt * 0.22);
+      ctx.translate(-cx, -baseY);
+    }
 
     // ----- glow behind (reveals) -----
     if (reveal || s.revealDone) {
@@ -139,7 +238,7 @@ export function createScene(container, getState) {
       ctx.fillRect(0, 0, W, H);
     }
 
-    drawStand(p, ctx, s, cx, groundY, standLift, bodyW, pts[0][1]);
+    if (opts.baseY === undefined) drawStand(p, ctx, s, cx, groundY, standLift, bodyW, pts[0][1]);
     drawBackParts(p, ctx, s, cx, yAt, radius, bodyW, bodyH, baseY, pts[0][1]);
 
     // ----- body color, after any reveal -----

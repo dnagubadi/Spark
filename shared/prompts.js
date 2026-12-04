@@ -3,12 +3,13 @@
 // moves Spark already knows. normalize*() checks everything again afterwards.
 
 import { JOURNEYS, JOURNEY_IDS } from "./journeys.js";
+import { TOPIC_EXAMPLES } from "./topic-examples.js";
 import {
   BASES, PARTS, STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS,
   JOYSTICK_MOVES, REVEALS, STAGES,
 } from "./change-it/menu.js";
 
-const KID_RULES = `You write for curious kids aged about 7 to 12 at a museum-style station.
+export const KID_RULES = `You write for curious kids aged about 7 to 12 at a museum-style station.
 Use short, plain, friendly words. No scary, violent, gross or grown-up content.
 Never ask for or mention personal information. Never use brand names or real people.`;
 
@@ -60,9 +61,56 @@ set ok to false and still return five gentle generic ideas.`,
   };
 }
 
+// ---------- 1b. Classify: pick ONE journey (smaller and faster than rank) ----------
+//
+// Answer shape:
+// { "ok": true, "topic": "drums", "journey": "hear-it",
+//   "fits": { "change-it": 3, "hear-it": 5, "catch-it": 2, "explore-it": 1, "build-it": 2 },
+//   "hook": "Let's make a drum beat!" }
+
+export const CLASSIFY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["ok", "topic", "journey", "fits", "hook"],
+  properties: {
+    ok: { type: "boolean", description: "false if not kid-safe or not something to explore" },
+    topic: { type: "string", description: "the topic cleaned up in 1 to 4 words, lower case" },
+    journey: { type: "string", enum: JOURNEY_IDS, description: "the single best journey" },
+    fits: {
+      type: "object",
+      additionalProperties: false,
+      required: JOURNEY_IDS,
+      properties: Object.fromEntries(JOURNEY_IDS.map((id) => [id, { type: "integer", enum: [1, 2, 3, 4, 5] }])),
+    },
+    hook: { type: "string", description: "one excited sentence for the kid, under 12 words, like 'Let's shape your own volcano!'" },
+  },
+};
+
+export function classifyPrompt(topic) {
+  const list = JOURNEYS.map((j) => `- ${j.id} (${j.name}): ${j.verb}. About ${j.purpose || j.verb}.`).join("\n");
+  const examples = TOPIC_EXAMPLES.map((e) => `  ${e.topic} -> ${e.journey}`).join("\n");
+  return {
+    system: `${KID_RULES}
+
+Spark turns any topic into a small playable game called a Spark. Pick the ONE journey (game
+framework) that fits the kid's topic best, and score every journey from 1 to 5.
+
+Journeys:
+${list}
+
+Change It is the catch-all: if nothing else clearly fits, pick change-it.
+Worked examples:
+${examples}
+
+If the topic isn't kid-safe or isn't something to explore (gibberish, a person's name, an insult),
+set ok to false.`,
+    user: `The kid typed: ${JSON.stringify(String(topic).slice(0, 80))}`,
+  };
+}
+
 // ---------- 2. Draft: fill in a Change It Spark ----------
 
-const menuLines = (obj) => Object.entries(obj).map(([k, v]) => `  ${k}: ${v}`).join("\n");
+export const menuLines = (obj) => Object.entries(obj).map(([k, v]) => `  ${k}: ${v}`).join("\n");
 
 export const CHANGE_IT_SCHEMA = {
   type: "object",
@@ -200,5 +248,86 @@ sentences teach one small true thing about the topic each time. Use bright, frie
     user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}${
       idea ? `\nThe kid picked this idea: ${JSON.stringify(String(idea).slice(0, 120))}` : ""
     }`,
+  };
+}
+
+// ---------- 3. Steps: content for steps 2 and 3, made in the background ----------
+// Every journey has 3 steps. /api/draft makes step 1 (fast). /api/steps makes
+// steps 2 and 3 while the kid plays step 1. The prompt gets the step 1 Spark so
+// steps 2 and 3 use the kid's own words.
+
+// A short summary of the step 1 Spark, for the steps prompts.
+export function sparkSummary(spark) {
+  const c = spark?.controls || {};
+  return JSON.stringify({
+    title: spark?.title,
+    thing: spark?.content?.thing,
+    knobs: (c.knobs || []).map((k) => ({ label: k.label, does: k.does, low: k.low, high: k.high, start: k.start })),
+    buttons: (c.buttons || []).map((b) => ({ label: b.label, does: b.does })),
+  }).slice(0, 1500);
+}
+
+export const CHANGE_IT_STEPS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["move", "show"],
+  properties: {
+    move: {
+      type: "object",
+      additionalProperties: false,
+      required: ["facts"],
+      properties: {
+        facts: {
+          type: "array",
+          description: "exactly 3 facts, one for each spark the kid collects",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["label", "text"],
+            properties: {
+              label: { type: "string", description: "1 or 2 words shown on the spark, like 'Hot rock'" },
+              text: { type: "string", description: "one true, surprising fact about the topic, under 20 words" },
+            },
+          },
+        },
+      },
+    },
+    show: {
+      type: "object",
+      additionalProperties: false,
+      required: ["challenges"],
+      properties: {
+        challenges: {
+          type: "array",
+          description: "exactly 3 match-the-shape rounds, easy to harder",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["say", "targets"],
+            properties: {
+              say: { type: "string", description: "under 10 words using the Spark's own knob words, like 'Make it tall and skinny!'" },
+              targets: {
+                type: "array",
+                description: "exactly 3 integers 0 to 100, one per knob in order; far from each knob's start on at least one knob",
+                items: { type: "integer" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+export function changeItStepsPrompt(topic, spark) {
+  return {
+    system: `${KID_RULES}
+
+You write steps 2 and 3 of a Change It Spark. The kid already shaped their thing in step 1.
+Step 2 ("Move it"): the thing rolls around a playground and collects 3 glowing sparks; each
+spark shows one fact. Step 3 ("Show it"): 3 rounds where a dashed outline shows a target shape
+and the kid turns the 3 knobs to match it. You never write code or game rules; you only write
+the facts, the round sentences and the target knob values.`,
+    user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}\nStep 1 Spark: ${sparkSummary(spark)}`,
   };
 }

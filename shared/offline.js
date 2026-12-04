@@ -3,7 +3,10 @@
 // or a fill-in-the-blanks template. Good for demos and for testing the journey code.
 
 import { JOURNEYS } from "./journeys.js";
-import { cleanTopic, normalizeRank } from "./rank.js";
+import { cleanTopic, normalizeRank, normalizeClassify } from "./rank.js";
+import { exampleFor } from "./topic-examples.js";
+import { normalizeSteps } from "./spark-format.js";
+import { hearItOfflineDraft } from "./hear-it/offline.js";
 
 const HINTS = {
   "hear-it": ["music", "drum", "song", "sound", "band", "guitar", "piano", "bird", "bottle", "voice", "whale", "rain", "thunder"],
@@ -25,6 +28,21 @@ export function offlineRank(topic) {
     };
   });
   return normalizeRank({ ok: true, topic: t, ideas }, topic);
+}
+
+// Offline classify: a worked example if there is one, else the keyword hints.
+// Change It wins ties (it's the catch-all).
+export function offlineClassify(topic) {
+  const t = cleanTopic(topic).toLowerCase() || "your topic";
+  const ex = exampleFor(t);
+  const fits = {};
+  for (const j of JOURNEYS) {
+    const hit = (HINTS[j.id] || []).some((w) => t.includes(w));
+    fits[j.id] = hit ? (j.id === "change-it" ? 4 : 5) : j.id === "change-it" ? 3 : 2;
+  }
+  let journey = ex ? ex.journey : Object.keys(fits).reduce((a, b) => (fits[b] > fits[a] ? b : a), "change-it");
+  fits[journey] = 5;
+  return normalizeClassify({ ok: true, topic: t, journey, fits, hook: `Let's play with ${t}!` }, topic);
 }
 
 // ---------- Hand-written Change It starters ----------
@@ -223,10 +241,17 @@ function template(topic) {
 }
 
 export function offlineDraft(journey, topic) {
-  if (journey !== "change-it") throw new Error(`No offline draft for ${journey}`);
   const t = cleanTopic(topic).toLowerCase();
+  if (journey === "hear-it") return hearItOfflineDraft(t);
+  if (journey !== "change-it") throw new Error(`No offline draft for ${journey}`);
   const starter = STARTERS.find((s) => s.match.some((w) => t.includes(w)));
   return structuredClone(starter ? starter.body : template(t));
 }
 
 export const STARTER_TOPICS = ["pottery", "a birthday cake", "robots", "a water bottle"];
+
+// Steps 2 and 3 without AI: each journey's steps normalizer fills every missing
+// piece from the Spark's own words (its fact, knob sentences and knob labels).
+export function offlineSteps(spark) {
+  return normalizeSteps(spark, {});
+}
