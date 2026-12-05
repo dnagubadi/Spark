@@ -467,6 +467,63 @@ img, svg, canvas { display: block; }
   .board--two { grid-template-columns: 1fr; }
 }
 
+/* ---- Hear It: pedalboard on top, stage, pads / grid below (its own layout) ---- */
+.board-hear .pedal-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+  padding: var(--sp-4) var(--gutter) 0;
+}
+.pedal-chain { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.pedal {
+  display: flex; flex-direction: column; gap: 2px; min-width: 9rem;
+  padding: var(--sp-2) var(--sp-4); border: 2px solid var(--navy); border-radius: var(--radius-md); background: var(--white);
+}
+.pedal .eyebrow { margin: 0; }
+.pedal-val { font-size: var(--fs-small); }
+.pedal-row--compact .pedal { min-width: 7rem; padding: var(--sp-1) var(--sp-3); }
+.pedal-row--compact .pedal .eyebrow, .pedal-row--compact .pedal-end { display: none; }
+.pedal-arrow { font-size: var(--fs-lead); color: var(--ink); }
+.pedal-end { font-weight: var(--fw-strong); }
+.compare--inline { position: static; }
+.board-hear > .stage { margin: var(--sp-4) var(--gutter) 0; min-height: 20rem; justify-content: flex-end; }
+.slow-btn { position: absolute; z-index: 1; top: var(--sp-4); right: var(--sp-4); }
+.sound-gate { position: absolute; z-index: 2; top: 40%; left: 50%; transform: translate(-50%, -50%); }
+.sound-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); padding: var(--sp-4) var(--gutter) 0; }
+.sound-pad {
+  min-height: 5rem; display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
+  border: 3px solid var(--navy); border-radius: var(--radius-lg); background: var(--white);
+  font: inherit; font-size: var(--fs-lead); font-weight: var(--fw-strong); color: var(--navy); cursor: pointer;
+  box-shadow: inset 0 -10px 0 var(--pad);
+}
+.sound-pad__glyph { color: var(--pad); font-size: var(--fs-h3); }
+.sound-pad.is-hit { transform: scale(0.96); }
+/* The grid: pad color + a glyph in each cell (never color alone). */
+.stage--grid { justify-content: center; gap: var(--sp-4); background: var(--white); }
+.stack-grid { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; overflow-x: auto; }
+.stack-lane { display: flex; align-items: center; gap: var(--sp-3); }
+.lane-label { width: 6rem; flex: none; font-weight: var(--fw-strong); }
+.lane-label.is-focus { text-decoration: underline; text-decoration-thickness: 3px; }
+.lane-cells { display: grid; grid-template-columns: repeat(16, minmax(2.75rem, 1fr)); gap: 4px; flex: 1; }
+.lane-cells .cell {
+  height: 3rem; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--cream);
+  font-size: var(--fs-body); color: var(--navy); cursor: pointer; padding: 0;
+}
+.lane-cells .cell:nth-child(4n + 1) { border-left-color: var(--ink); }
+.lane-cells .cell.is-on { background: color-mix(in srgb, var(--pad) 30%, white); border-color: var(--pad); }
+.lane-cells .cell.is-playing { box-shadow: inset 0 -6px 0 var(--navy); }
+.lane-cells .cell.is-cursor { outline: 4px solid var(--navy); outline-offset: 1px; }
+.btn--small { min-height: var(--tap); padding: 0 var(--sp-3); }
+.beat-dots { display: flex; gap: var(--sp-2); flex-wrap: wrap; min-height: 2.5rem; }
+.beat-dot {
+  width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%;
+  border: 2px dashed var(--pad); color: var(--navy); background: var(--white);
+}
+.beat-dot.is-lit { background: color-mix(in srgb, var(--pad) 40%, white); border-style: solid; transform: scale(1.12); }
+.beat-dot.is-done { background: color-mix(in srgb, var(--pad) 40%, white); border-style: solid; }
+@media (max-width: 720px) {
+  .sound-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lane-label { width: 4rem; }
+}
+
 /* ---- Remix: try it another way ---- */
 .switch-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--sp-2); }
 .switch-item > *, .switch-item.is-off { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }

@@ -23,7 +23,7 @@ export const JOURNEYS = [
     purpose: "sound: pitch, rhythm, layering and effects",
     steps: ["Play it", "Stack it", "Match it"],
     icon: "wave",
-    built: false,
+    built: true,
   },
   {
     id: "catch-it",

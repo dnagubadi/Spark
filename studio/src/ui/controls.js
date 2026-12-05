@@ -52,7 +52,7 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
   const buttons = controls.buttons.map((b, i) =>
     h("button", {
       class: "plug-btn", type: "button", "aria-pressed": "false",
-      html: `${capSVG(buttonArt(b))}<span></span>`,
+      html: `${capSVG(buttonArt(b, i))}<span></span>`,
       onclick: () => onButton(i),
     }),
   );
