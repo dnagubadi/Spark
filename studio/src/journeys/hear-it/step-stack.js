@@ -5,7 +5,7 @@
 import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
 import { STEPS, LANES } from "../../../../shared/hear-it/menu.js";
-import { PAD_COLORS, PAD_GLYPHS } from "./scene.js";
+import { topicArt, PAD_COLORS, PAD_GLYPHS } from "./scene.js";
 import { pedalRow, soundGate, knobSentence } from "./parts.js";
 
 export function stepStack(ctx, audio) {
@@ -163,11 +163,18 @@ export function stepStack(ctx, audio) {
       playhead = step;
       if (old >= 0) for (let li = 0; li < LANES; li++) paintCell(li, old);
       for (let li = 0; li < LANES; li++) paintCell(li, step);
+      if (artImg && audio.lanes.some((lane) => art.artPads.includes(lane[step]))) {
+        artImg.classList.remove("is-hop");
+        void artImg.offsetWidth;
+        artImg.classList.add("is-hop");
+      }
     });
     start();
   });
 
-  const stage = h("div", { class: "stage stage--grid" }, grid, caption);
+  const art = topicArt(spark);
+  const artImg = art.art ? h("img", { class: "stack-art", src: art.art, alt: "" }) : null;
+  const stage = h("div", { class: "stage stage--grid" }, artImg, grid, caption);
   const stopGate = soundGate(stage, audio);
   paintAll();
   paintLanes();
