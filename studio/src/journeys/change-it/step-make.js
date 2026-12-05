@@ -7,6 +7,7 @@ import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
 import { createScene } from "./scene.js";
 import { STAGES } from "../../../../shared/change-it/menu.js";
+import { heroOf } from "../../../../shared/assets/normalize.js";
 
 const word = (k, v) => (v < 34 ? k.low : v > 66 ? k.high : "In between");
 
@@ -24,7 +25,8 @@ export const STICKER_GLYPH = { star: "★", heart: "♥", spark: "✦", flower: 
 export function stepMake(ctx) {
   const { spark } = ctx;
   const { content, controls } = spark;
-  const startColor = content.shape.color;
+  const hero = heroOf(spark); // the thing itself: a shared asset (shared/assets/)
+  const startColor = hero.color;
   const made = spark.made || {};
 
   // ----- play state: starts from what the kid made before (spark.made), else the recipe -----
@@ -47,12 +49,10 @@ export function stepMake(ctx) {
     const moves = {};
     controls.knobs.forEach((k, i) => (moves[k.does] = values[i] / 100));
     return {
-      base: content.shape.base,
-      parts: content.shape.parts,
-      stand: content.shape.stand,
+      asset: hero,
+      stand: content.stand,
       stageColor: STAGES[content.stage],
       color: state.before ? startColor : state.color,
-      accent: content.shape.accent,
       moves,
       pattern: state.before ? null : state.pattern,
       stickers: state.before ? [] : state.stickers,
@@ -200,7 +200,7 @@ export function stepMake(ctx) {
     last = now;
     state.spin += state.spinVel;
     state.spinVel *= 0.93;
-    if (content.shape.stand === "wheel") state.spin += 0.004; // the wheel keeps turning
+    if (content.stand === "wheel") state.spin += 0.004; // the wheel keeps turning
     state.tilt += (state.tiltTarget - state.tilt) * 0.12;
     state.tiltTarget *= 0.9;
     void dt;

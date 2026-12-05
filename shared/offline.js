@@ -184,6 +184,47 @@ const STARTERS = [
       },
     },
   },
+  {
+    // A thing that lies down, drawn from its own outline (a shared asset, see shared/assets/).
+    match: ["shark", "fish", "whale", "dolphin"],
+    body: {
+      title: "Build a Shark",
+      content: {
+        thing: "shark",
+        tryThis: "Turn Length all the way up.",
+        stage: "sky",
+        stand: "none",
+        panelTitle: "SKIN",
+        reveal: {
+          title: "DEEP DIVE",
+          text: "Press Ignite to send your shark into icy water. Some sharks swim in water colder than a freezer.",
+          after: "Your shark is ready for the deep, cold sea.",
+        },
+        fact: "Sharks have no bones. Their skeletons are made of cartilage, like the tip of your nose.",
+      },
+      assets: [{
+        role: "hero", name: "shark", preset: "custom", orientation: "lying",
+        profile: [0.12, 0.3, 0.55, 0.8, 0.95, 1, 0.9, 0.7, 0.45, 0.2], aspect: 3.2,
+        parts: [{ kind: "tail-fin", at: 0 }, { kind: "fin-top", at: 0.55 }, { kind: "fins-side", at: 0.62 }, { kind: "face", at: 0.86 }],
+        color: "#6FA8DC", accent: "#2E5E8C", belly: "#EAF4FF",
+      }],
+      controls: {
+        joystick: { label: "Swim it", does: "tilt" },
+        knobs: [
+          { label: "Length", does: "stretch-tall", low: "Short", high: "Long", start: 50, up: "Some sharks grow longer than a school bus.", down: "The smallest shark could fit in your hand." },
+          { label: "Body", does: "stretch-wide", low: "Slim", high: "Chunky", start: 45, up: "Chunky sharks store energy for long trips.", down: "Slim sharks slip through water fast." },
+          { label: "Nose", does: "taper", low: "Pointy", high: "Blunt", start: 40, up: "A blunt nose is great for bumping prey.", down: "A pointy nose cuts through the water." },
+        ],
+        buttons: [
+          { label: "Ocean", does: "color", value: "#6FA8DC" },
+          { label: "Gray", does: "color", value: "#8A97B0" },
+          { label: "Stripes", does: "pattern", value: "stripes" },
+          { label: "Spots", does: "pattern", value: "speckles" },
+        ],
+        ignite: { label: "Dive deep", does: "freeze" },
+      },
+    },
+  },
 ];
 
 function capital(s) {

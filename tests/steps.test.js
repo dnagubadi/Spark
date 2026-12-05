@@ -66,7 +66,7 @@ test("made is cleaned: off-menu colors, patterns and stickers are dropped", () =
   const sp = spark();
   const m = normalizeChangeItMade({ values: [500, "x"], color: "#123456", pattern: "plaid", stickers: ["skull", "star"], stars: 9 }, sp);
   assert.deepEqual(m.values, [100, sp.controls.knobs[1].start, sp.controls.knobs[2].start]);
-  assert.equal(m.color, sp.content.shape.color);
+  assert.equal(m.color, sp.assets[0].color);
   assert.equal(m.pattern, null);
   assert.deepEqual(m.stickers, ["star"]);
   assert.equal(m.stars, 3);

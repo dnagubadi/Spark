@@ -5,8 +5,9 @@
 
 import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
-import { createScene, measure, VIEW, POSE_UNIT } from "./scene.js";
+import { createScene, physicsOutline, VIEW, POSE_UNIT } from "./scene.js";
 import { STAGES } from "../../../../shared/change-it/menu.js";
+import { heroOf } from "../../../../shared/assets/normalize.js";
 import { createWorld, driveWithStick, stopWorld, Matter } from "../../lib/physics.js";
 import { sfx } from "../../lib/sfx.js";
 
@@ -30,13 +31,12 @@ export function stepMove(ctx) {
   const made = spark.made || {};
   const moves = {};
   controls.knobs.forEach((k, i) => (moves[k.does] = (made.values?.[i] ?? k.start) / 100));
+  const hero = heroOf(spark);
   const look = {
-    base: content.shape.base,
-    parts: content.shape.parts,
+    asset: hero,
     stand: "none",
     stageColor: STAGES[content.stage],
-    color: made.color || content.shape.color,
-    accent: content.shape.accent,
+    color: made.color || hero.color,
     moves,
     pattern: made.pattern || null,
     stickers: made.stickers || [],
@@ -48,13 +48,20 @@ export function stepMove(ctx) {
 
   // ----- physics -----
   const world = createWorld(VIEW);
-  const { bodyW, bodyH } = measure(look, POSE_UNIT);
-  const w = Math.max(40, Math.min(260, bodyW * 0.95));
-  const hgt = Math.max(40, Math.min(300, bodyH));
-  const round = ["round", "bowl"].includes(look.base);
-  const thing = round
-    ? Bodies.circle(140, 120, Math.max(w, hgt) / 2, { restitution: 0.3, friction: 0.05, frictionAir: 0.01 })
-    : Bodies.rectangle(140, 120, w, hgt, { restitution: 0.25, friction: 0.05, frictionAir: 0.01, chamfer: { radius: 10 } });
+  // The physics body is the thing's own outline (made convex), so a ball rolls, a
+  // box slides and a long shark lies flat, without a list of special cases.
+  // Very big shapes are drawn a little smaller here so they fit the playground.
+  const first = physicsOutline(look);
+  look.unit = POSE_UNIT * Math.min(1, 300 / Math.max(first.box.w, first.box.h));
+  const shapeInfo = physicsOutline(look, look.unit);
+  // Start clear of the left wall, however long it is.
+  const START = { x: Math.max(140, shapeInfo.box.w / 2 + 30), y: Math.max(120, shapeInfo.box.h / 2 + 30) };
+  const thing = Bodies.fromVertices(START.x, START.y, [shapeInfo.points], {
+    restitution: 0.28, friction: 0.05, frictionAir: 0.01,
+  });
+  // Long, lying things (a shark, a bus) gently turn back belly-down, like a fish
+  // righting itself, so they tilt on ramps but don't end up standing on their nose.
+  const selfRight = hero.orientation === "lying";
   world.add(thing);
   for (const b of BLOCKS) {
     world.add(Bodies.rectangle(b.x, b.y, b.w, b.h, {
@@ -77,6 +84,10 @@ export function stepMove(ctx) {
   let onGround = false;
   Events.on(world.engine, "beforeUpdate", () => {
     if (drive) driveWithStick(thing, drive);
+    if (selfRight) {
+      const a = Math.atan2(Math.sin(thing.angle), Math.cos(thing.angle)); // -π..π
+      Body.setAngularVelocity(thing, thing.angularVelocity * 0.9 - a * 0.012);
+    }
   });
   Events.on(world.engine, "collisionActive", (e) => {
     for (const pair of e.pairs) {
@@ -143,7 +154,7 @@ export function stepMove(ctx) {
 
   const sceneState = () => ({
     ...look,
-    pose: { x: thing.position.x, y: thing.position.y, angle: thing.angle },
+    pose: { x: thing.position.x, y: thing.position.y, angle: thing.angle, centre: shapeInfo.centre },
     world: [
       ...BLOCKS,
       ...sparks.filter((s) => !s.taken).map((s, i) => ({ kind: "spark", x: s.x, y: s.y, r: 28, label: facts[sparks.indexOf(s)]?.label })),
@@ -154,7 +165,8 @@ export function stepMove(ctx) {
   const rescue = setInterval(() => {
     const p = thing.position;
     if (p.y > VIEW.h + 200 || p.x < -100 || p.x > VIEW.w + 100) {
-      Body.setPosition(thing, { x: 140, y: 120 });
+      Body.setPosition(thing, START);
+      Body.setAngle(thing, 0);
       Body.setVelocity(thing, { x: 0, y: 0 });
     }
   }, 500);

@@ -5,9 +5,10 @@
 import { JOURNEYS, JOURNEY_IDS } from "./journeys.js";
 import { TOPIC_EXAMPLES } from "./topic-examples.js";
 import {
-  BASES, PARTS, STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS,
+  STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS,
   JOYSTICK_MOVES, REVEALS, STAGES,
 } from "./change-it/menu.js";
+import { assetSchema, ASSET_RULES } from "./assets/prompt.js";
 
 export const KID_RULES = `You write for curious kids aged about 7 to 12 at a museum-style station.
 Use short, plain, friendly words. No scary, violent, gross or grown-up content.
@@ -115,29 +116,23 @@ export const menuLines = (obj) => Object.entries(obj).map(([k, v]) => `  ${k}: $
 export const CHANGE_IT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "content", "controls"],
+  required: ["title", "content", "controls", "assets"],
   properties: {
     title: { type: "string", description: "a fun Spark name, 2 to 4 words" },
+    assets: {
+      type: "array",
+      description: "exactly 1 asset, role hero: the thing the kid shapes, drawn as itself",
+      items: assetSchema(["hero"]),
+    },
     content: {
       type: "object",
       additionalProperties: false,
-      required: ["thing", "tryThis", "stage", "shape", "panelTitle", "reveal", "fact"],
+      required: ["thing", "tryThis", "stage", "stand", "panelTitle", "reveal", "fact"],
       properties: {
         thing: { type: "string", description: "the one thing the kid shapes, 1 or 2 words, like 'pot'" },
         tryThis: { type: "string", description: "a first thing to try with Knob 1, under 9 words" },
         stage: { type: "string", enum: Object.keys(STAGES) },
-        shape: {
-          type: "object",
-          additionalProperties: false,
-          required: ["base", "parts", "stand", "color", "accent"],
-          properties: {
-            base: { type: "string", enum: Object.keys(BASES) },
-            parts: { type: "array", items: { type: "string", enum: Object.keys(PARTS) } },
-            stand: { type: "string", enum: Object.keys(STANDS) },
-            color: { type: "string", description: "starting body color as #RRGGBB" },
-            accent: { type: "string", description: "darker detail color as #RRGGBB" },
-          },
-        },
+        stand: { type: "string", enum: Object.keys(STANDS) },
         panelTitle: { type: "string", description: "1 word naming the button choices, like GLAZE or FROSTING" },
         reveal: {
           type: "object",
@@ -222,12 +217,13 @@ export function changeItPrompt(topic, idea) {
 You fill in a Change It Spark. Change It is a coded game: the kid shapes ONE thing with
 3 knobs, styles it with 4 buttons, moves it with a joystick, then presses the big Ignite
 button for a reveal. You do not write code or invent new mechanics. You only write the
-words and pick from these menus.
+words, describe the thing's look as data, and pick from these menus.
 
-Body shapes (base):
-${menuLines(BASES)}
-Parts (pick 0 to 3):
-${menuLines(PARTS)}
+${ASSET_RULES}
+
+The hero asset is the one thing the kid shapes. The knobs reshape it live, so give it a
+clean, recognizable outline.
+
 Stands:
 ${menuLines(STANDS)}
 Knob moves (3 different ones):
@@ -242,8 +238,9 @@ Ignite reveals:
 ${menuLines(REVEALS)}
 Stages: ${Object.keys(STAGES).join(", ")}
 
-Pick the base, parts, knob moves and reveal that make the most sense for the topic, and name
-every control in the topic's own words (Height, Frosting, Fire it). The "up" and "down"
+Pick the look, knob moves and reveal that make the most sense for the topic, and name
+every control in the topic's own words (Height, Frosting, Fire it). For a thing that lies
+down, Knob "stretch-tall" makes it longer, so call it Length, not Height. The "up" and "down"
 sentences teach one small true thing about the topic each time. Use bright, friendly colors.`,
     user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}${
       idea ? `\nThe kid picked this idea: ${JSON.stringify(String(idea).slice(0, 120))}` : ""
