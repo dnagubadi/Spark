@@ -9,7 +9,7 @@
 import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
 import { STAGES } from "../../../../shared/hear-it/menu.js";
-import { createWaveScene, PAD_COLORS, PAD_GLYPHS } from "./scene.js";
+import { createWaveScene, topicArt, PAD_COLORS, PAD_GLYPHS } from "./scene.js";
 import { soundGate } from "./parts.js";
 import { sfx } from "../../lib/sfx.js";
 
@@ -172,12 +172,15 @@ export function stepMatch(ctx, audio) {
   });
   [...audio.knobs].forEach((v, i) => strip.setKnob(i, v));
 
+  const art = topicArt(spark);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const state = () => {
     const r = round();
     const knobRound = r && !st.finished && r.kind !== "copy-beat";
     return {
       stageColor: STAGES[content.stage],
+      ...art,
+      level: audio.sound?.level() ?? 0,
       visual: content.visual,
       wave: audio.sound?.waveform(),
       color: PAD_COLORS[r?.pad ?? 0],

@@ -5,9 +5,31 @@
 // createWaveScene(container, getState) -> { remove() }
 // getState() each frame: { stageColor, visual, wave: Float32Array|null, level 0..1,
 //   color, hits: [{pad, at}], compare: { yours, target } | null (cycles 1..12),
-//   reveal: { kind, t } | null, frozen: bool, reduced: bool }
+//   reveal: { kind, t } | null, frozen: bool, reduced: bool,
+//   art: url | null (the topic picture), artPads: [pad indexes that make it jump] }
+//
+// The topic picture (an OpenMoji drawing, see shared/topic-art.js) sits in the middle
+// of the stage and pulses with the sound, and jumps when its own voice pad plays.
 
 import p5 from "p5";
+import { artUrl } from "../../../../shared/topic-art.js";
+
+// What the stage needs to draw the topic picture for a Spark.
+export function topicArt(spark) {
+  const pads = spark.controls.buttons.map((b, i) => (b.does === "voice" ? i : -1)).filter((i) => i >= 0);
+  return { art: artUrl(spark.content.art), artPads: pads };
+}
+
+const images = new Map();
+function image(url) {
+  if (!images.has(url)) {
+    const img = new Image();
+    img.src = url;
+    images.set(url, img);
+  }
+  const img = images.get(url);
+  return img.complete && img.naturalWidth ? img : null;
+}
 
 export const PAD_COLORS = ["#FF7A1A", "#2F6FED", "#E0A800", "#5AA3F0"];
 export const PAD_GLYPHS = ["●", "■", "▲", "◆"];
@@ -47,6 +69,7 @@ export function createWaveScene(container, getState) {
     const ctx = p.drawingContext;
     const W = p.width, H = p.height;
     p.background(s.stageColor || "#E3F0FF");
+    drawArt(ctx, W, H, s);
 
     // Match it: Spark's sound (dashed) over yours (solid), so it works with the sound off.
     if (s.compare) {
@@ -134,6 +157,25 @@ export function createWaveScene(container, getState) {
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  let jump = 0, lastHit = 0, smooth = 0;
+  function drawArt(ctx, W, H, s) {
+    const img = s.art && image(s.art);
+    if (!img) return;
+    const now = performance.now();
+    for (const hit of s.hits || []) {
+      if (hit.at > lastHit && (s.artPads || []).includes(hit.pad)) { lastHit = hit.at; jump = 1; }
+    }
+    jump *= 0.88;
+    smooth += ((s.level || 0) - smooth) * 0.3;
+    const still = s.reduced ? 0 : 1;
+    const size = Math.min(W, H) * 0.62 * (1 + still * (smooth * 0.25 + jump * 0.18));
+    const bob = still * Math.sin(now / 600) * 4 - still * jump * 14;
+    ctx.save();
+    ctx.globalAlpha = s.compare ? 0.35 : 0.95;
+    ctx.drawImage(img, W / 2 - size / 2, H / 2 - size / 2 + bob, size, size);
+    ctx.restore();
   }
 
   function drawStar(ctx, x, y, r) {

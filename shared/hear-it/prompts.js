@@ -2,6 +2,7 @@
 // Every pick is an enum built from shared/hear-it/menu.js.
 import { KID_RULES, menuLines, sparkSummary } from "../prompts.js";
 import { SOUNDS, SCALES, EFFECTS, REVEALS, VISUALS, STAGES, ROUNDS } from "./menu.js";
+import { VOICES } from "./voices.js";
 
 const obj = (required, properties) => ({ type: "object", additionalProperties: false, required, properties });
 const str = (description) => ({ type: "string", description });
@@ -25,8 +26,10 @@ const PAD = obj(["label", "does", "value"], {
 
 export const HEAR_IT_SCHEMA = obj(["title", "content", "controls"], {
   title: str("a fun Spark name, 2 to 4 words"),
-  content: obj(["thing", "tryThis", "stage", "tempo", "scale", "visual", "lanes", "panelTitle", "reveal", "fact"], {
+  content: obj(["thing", "voice", "art", "tryThis", "stage", "tempo", "scale", "visual", "lanes", "panelTitle", "reveal", "fact"], {
     thing: str("what the sounds are about, 1 or 2 words, like 'storm'"),
+    voice: oneOf([...Object.keys(VOICES), "none"]),
+    art: str("the topic's picture in 1 or 2 plain words, like 'lion', 'volcano' or 'race car'"),
     tryThis: str("a first thing to try, under 9 words"),
     stage: oneOf(Object.keys(STAGES)),
     tempo: int("70 to 140 beats per minute"),
@@ -66,6 +69,8 @@ pick from these menus.
 
 Pad sounds:
 ${menuLines(SOUNDS)}
+Topic voices (the "voice" pad plays one of these):
+${menuLines(Object.fromEntries(Object.entries(VOICES).map(([k, v]) => [k, v.says])))}
 Scales:
 ${scales}
 Pedal effects (3 different; include pitch or loud so the kid sees the wave change):
@@ -76,8 +81,11 @@ Ignite shows:
 ${menuLines(REVEALS)}
 Stages: ${Object.keys(STAGES).join(", ")}
 
-Pick pad sounds that sound like the topic (a storm: drum for thunder, shaker for rain, whoosh for
-wind) and name every pad, pedal and the Ignite button in the topic's own words. The "up" and "down"
+The sounds must be about the topic. Pick the voice that IS the topic, or the closest one (dogs: dog;
+a volcano: rumble; space: zap); use "none" only if nothing is close. Pad 1 is always "voice" and is
+named after the topic's own sound (Bark, Roar, Thunder). Pick the other pads to sound like the topic
+too (a storm: drum for thunder, shaker for rain, whoosh for wind). "art" names the picture shown on
+the stage: the topic itself, in plain words. Name every pad, pedal and the Ignite button in the topic's own words. The "up" and "down"
 sentences say what the kid will hear change and teach one small true thing about sound or the
 topic. Pick the scale that fits the mood.`,
     user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}${idea ? `\nIdea: ${JSON.stringify(String(idea).slice(0, 120))}` : ""}`,
