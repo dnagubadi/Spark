@@ -35,7 +35,6 @@ route("/sparks", () => galleryScreen());
 route("/sparks/:id", galleryScreen);
 route("/open/:packed", openScreen);
 route("/code/:code", codeScreen);
-route("/type", async () => (await import("./screens/type-preview.js")).typePreviewScreen()); // type options, side by side
 route("/station", stationScreen); // grown-ups only: unlocks AI on the expo station
 
 startQuickActions();
