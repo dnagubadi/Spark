@@ -26,6 +26,7 @@
 //   "made":  { … }               optional: what the kid made while playing (knob values,
 //                                 lanes, placed pieces…). Always re-checked by the
 //                                 journey's made normalizer; never trusted raw.
+//   "icon": "shark"               the topic picture: an id from shared/topic-art.js (or null)
 //   "bestFit": "hear-it"          optional: the journey the AI thought fit best
 //                                 (it may not be built yet; Remix mentions it)
 // }
@@ -35,6 +36,7 @@
 import { normalizeChangeIt, normalizeChangeItSteps, normalizeChangeItMade } from "./change-it/normalize.js";
 
 import { JOURNEY_IDS } from "./journeys.js";
+import { findArt, ART_IDS } from "./topic-art.js";
 import { normalizeHearIt, normalizeHearItSteps, normalizeHearItMade } from "./hear-it/normalize.js";
 import { normalizeBuildIt, normalizeBuildItSteps, normalizeBuildItMade } from "./build-it/normalize.js";
 import { normalizeExploreIt, normalizeExploreItSteps, normalizeExploreItMade } from "./explore-it/normalize.js";
@@ -68,6 +70,16 @@ export function normalizeMade(spark, raw) {
   return JOURNEY_CODE[spark.journey].made(raw || {}, spark);
 }
 
+// The topic picture: one OpenMoji drawing, picked by word from the fixed library
+// in shared/topic-art.js (never a file name from the AI). It is what makes the
+// topic recognizable at a glance, on every screen. Order: a valid icon already
+// on the Spark, Hear It's older content.art, the thing's name, the topic, the
+// title. null when nothing fits (the screens then show the journey's icon).
+export function iconFor(spark) {
+  if (ART_IDS.includes(spark?.icon)) return spark.icon;
+  return findArt(spark?.content?.art, spark?.content?.thing, spark?.topic, spark?.title);
+}
+
 function newId() {
   const rand = Math.random().toString(36).slice(2, 8);
   return `sp_${Date.now().toString(36)}${rand}`;
@@ -87,6 +99,7 @@ export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
     controls: clean.controls,
     ...(clean.assets ? { assets: clean.assets } : {}),
     draft: structuredClone(clean),
+    icon: iconFor({ content: clean.content, topic, title: clean.title }),
     source,
     ...(bestFit ? { bestFit } : {}),
     shareCode: null,
@@ -108,6 +121,7 @@ export function normalizeSpark(spark) {
     draft,
   };
   if (clean.assets) out.assets = clean.assets;
+  out.icon = iconFor(out);
   if (spark.steps) out.steps = normalizeSteps(out, spark.steps);
   if (spark.made) out.made = normalizeMade(out, spark.made);
   if (spark.bestFit && !JOURNEY_IDS.includes(spark.bestFit)) delete out.bestFit;
