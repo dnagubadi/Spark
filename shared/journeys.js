@@ -43,7 +43,7 @@ export const JOURNEYS = [
     purpose: "places: geography, habitats, why a place is like it is",
     steps: ["Shape it", "Walk it", "Find it"],
     icon: "map",
-    built: false,
+    built: true,
   },
   {
     id: "build-it",

@@ -7,6 +7,7 @@ import { cleanTopic, normalizeRank, normalizeClassify } from "./rank.js";
 import { exampleFor } from "./topic-examples.js";
 import { normalizeSteps } from "./spark-format.js";
 import { hearItOfflineDraft } from "./hear-it/offline.js";
+import { exploreItOfflineDraft } from "./explore-it/offline.js";
 
 const HINTS = {
   "hear-it": ["music", "drum", "song", "sound", "band", "guitar", "piano", "bird", "bottle", "voice", "whale", "rain", "thunder"],
@@ -284,6 +285,7 @@ function template(topic) {
 export function offlineDraft(journey, topic) {
   const t = cleanTopic(topic).toLowerCase();
   if (journey === "hear-it") return hearItOfflineDraft(t);
+  if (journey === "explore-it") return exploreItOfflineDraft(t);
   if (journey !== "change-it") throw new Error(`No offline draft for ${journey}`);
   const starter = STARTERS.find((s) => s.match.some((w) => t.includes(w)));
   return structuredClone(starter ? starter.body : template(t));
