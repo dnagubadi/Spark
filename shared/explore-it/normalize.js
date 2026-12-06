@@ -7,7 +7,8 @@
 //   "title": "Turtle Island",
 //   "content": { "thing": "island", "biome": "island", "explorer": "ranger",
 //     "tryThis": "Turn Ocean up and watch the beach shrink.", "panelTitle": "ADD",
-//     "reveal": { "title": "FLY OVER", "text": "…", "after": "…" }, "fact": "…" },
+//     "reveal": { "title": "FLY OVER", "text": "…", "after": "…" }, "fact": "…",
+//     "goals": [ { "control": "knob", "index": 0, "want": "high", "say": "…", "why": "…" } x3 ] },
 //   "controls": {
 //     "joystick": { "label": "Walk", "does": "walk" },
 //     "knobs": [ { "label": "Ocean", "does": "water", "low": "Dry", "high": "Flooded", "start": 50, "up": "…", "down": "…" } x3 ],
@@ -16,6 +17,13 @@
 //   },
 //   "assets": [ { "role": "find", … } ]   the topic's thing, found at the hidden spots
 // }
+// goals: step 1's "Make it real" list. Each goal asks the kid to shape the world like the
+// real place, using one control, and "why" teaches the true reason once it's done:
+//   { "control": "knob",   "index": 0..2, "want": "low" | "high", "say": "The real Moon has
+//     no water. Turn Seas down.", "why": "With no air, water on the Moon boils away." }
+//   { "control": "button", "index": 0..3, "want": "add", "say": "…", "why": "…" }
+// 3 goals, each on a different control, at least one knob. A knob goal never starts done
+// (the knob's start is moved to the middle if it's already in the goal's zone).
 
 import { text, pick, num } from "../clean.js";
 import { normalizeAsset, findAsset } from "../assets/normalize.js";
@@ -71,6 +79,70 @@ function normalizeButtons(raw) {
   }));
 }
 
+// A knob is "low" at or under 25 and "high" at or over 75.
+export const GOAL_ZONE = { low: 25, high: 75 };
+export function goalMet(goal, { knobs = [], features = {} } = {}, buttons = []) {
+  if (goal.control === "knob") {
+    const v = knobs[goal.index];
+    return goal.want === "low" ? v <= GOAL_ZONE.low : v >= GOAL_ZONE.high;
+  }
+  return (features[buttons[goal.index]?.does] || 0) > 0;
+}
+
+function normalizeGoals(raw, knobs, buttons, thing) {
+  const list = Array.isArray(raw) ? raw.slice(0, 6) : [];
+  const used = new Set();
+  const goals = [];
+  for (const g of list) {
+    if (goals.length >= 3) break;
+    const control = g?.control === "button" ? "button" : g?.control === "knob" ? "knob" : null;
+    const n = Number(g?.index);
+    if (!control || !Number.isInteger(n) || n < 0 || n > (control === "knob" ? 2 : 3)) continue;
+    const key = `${control}${n}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    const want = control === "button" ? "add" : pick(g.want, ["low", "high"], "high");
+    const k = control === "knob" ? knobs[n] : null;
+    const b = control === "button" ? buttons[n] : null;
+    goals.push({
+      control, index: n, want,
+      say: text(g.say, k ? `Turn ${k.label} to ${want === "low" ? k.low : k.high}.` : `Add ${b.label}.`, 110),
+      why: text(g.why, k ? (want === "low" ? k.down : k.up) : `${b.label} is part of a real ${thing}.`, 160),
+    });
+  }
+  // Fill up to 3 with the knobs and buttons the AI didn't use.
+  const backups = [
+    { control: "knob", index: 0 }, { control: "button", index: 0 }, { control: "knob", index: 1 },
+    { control: "button", index: 1 }, { control: "knob", index: 2 },
+  ];
+  for (const bk of backups) {
+    if (goals.length >= 3) break;
+    if (used.has(`${bk.control}${bk.index}`)) continue;
+    used.add(`${bk.control}${bk.index}`);
+    if (bk.control === "knob") {
+      const k = knobs[bk.index];
+      const want = k.start >= 50 ? "low" : "high";
+      goals.push({ control: "knob", index: bk.index, want, say: `Turn ${k.label} to ${want === "low" ? k.low : k.high}.`, why: want === "low" ? k.down : k.up });
+    } else {
+      const b = buttons[bk.index];
+      goals.push({ control: "button", index: bk.index, want: "add", say: `Add ${b.label} to your ${thing}.`, why: `${b.label} is part of a real ${thing}.` });
+    }
+  }
+  if (!goals.some((g) => g.control === "knob")) {
+    const k = knobs[0];
+    const want = k.start >= 50 ? "low" : "high";
+    goals[0] = { control: "knob", index: 0, want, say: `Turn ${k.label} to ${want === "low" ? k.low : k.high}.`, why: want === "low" ? k.down : k.up };
+  }
+  // A knob goal never starts done.
+  for (const g of goals) {
+    if (g.control !== "knob") continue;
+    const k = knobs[g.index];
+    if (g.want === "high" && k.start >= GOAL_ZONE.high) k.start = 45;
+    if (g.want === "low" && k.start <= GOAL_ZONE.low) k.start = 55;
+  }
+  return goals;
+}
+
 export function normalizeExploreIt(raw = {}) {
   const c = raw.content || {};
   const ctl = raw.controls || {};
@@ -78,6 +150,9 @@ export function normalizeExploreIt(raw = {}) {
   const biome = pick(c.biome, BIOME_IDS, "island");
   const findRaw = findAsset(raw.assets, "find") || raw.assets?.[0];
   const find = normalizeAsset(findRaw || { preset: "round", color: "#FFB627", accent: "#1B2A4A" }, { id: "find", role: "find", name: thing });
+  const knobs = normalizeKnobs(ctl.knobs);
+  const buttons = normalizeButtons(ctl.buttons);
+  const goals = normalizeGoals(c.goals, knobs, buttons, thing);
   return {
     title: text(raw.title, "My World", 32),
     content: {
@@ -92,11 +167,12 @@ export function normalizeExploreIt(raw = {}) {
         after: text(c.reveal?.after, "What a world! Save it to keep it.", 160),
       },
       fact: text(c.fact, "", 180),
+      goals,
     },
     controls: {
       joystick: { label: text(ctl.joystick?.label, "Walk", 22), does: "walk" },
-      knobs: normalizeKnobs(ctl.knobs),
-      buttons: normalizeButtons(ctl.buttons),
+      knobs,
+      buttons,
       ignite: { label: text(ctl.ignite?.label, "Fly over", 14), does: pick(ctl.ignite?.does, REVEAL_IDS, "flyover") },
     },
     assets: [find],
@@ -107,9 +183,12 @@ export function normalizeExploreIt(raw = {}) {
 // {
 //   "walk": { "landmarks": [ { "does": "nest", "label": "Turtle Beach", "text": "…" } x4, all different ],
 //             "creatures": [ { "does": "swim", "label": "Baby turtle", "text": "…" } x2 ] },
-//   "find": { "clues": [ { "say": "…", "answer": 0 | 1 | 2 | 3 | "hidden" } x3 ] }
+//   "find": { "clues": [ { "say": "…", "answer": 0 | 1 | 2 | 3 | "hidden", "why": "…" } x3 ] }
 // }
-// Landmark answers are different, and at least one clue is "hidden".
+// Landmarks are the 4 key parts of the place; each "text" teaches one basic thing.
+// A clue is a question the kid answers with what step 2 taught ("Where do baby turtles
+// start their trip?"); "why" says the answer's reason once found. Landmark answers are
+// different, and at least one clue is "hidden" (the topic's special thing).
 
 const DEFAULT_LANDMARKS = {
   island: ["nest", "arch", "falls", "camp"], ocean: ["wreck", "arch", "vent", "lab"],
@@ -137,6 +216,28 @@ const DEFAULT_CREATURES = [
   { does: "wander", label: "Explorer friend", text: "Animals move around to find food, water and shelter." },
   { does: "fly", label: "Bird", text: "Birds can see the land from high up, like a living map." },
 ];
+
+const HIDDEN_SAY = "Something special is hidden here. Look for the sparkle!";
+
+function clueFrom(c, answer, landmarks, spark) {
+  const thing = text(spark?.content?.thing, "world", 24);
+  if (answer === "hidden") {
+    return {
+      say: text(c.say, HIDDEN_SAY, 110),
+      answer,
+      why: text(c.why, text(spark?.content?.fact, `Explorers find new things in every ${thing}.`, 160), 160),
+    };
+  }
+  const l = landmarks[answer];
+  // Offline fallback: the clue repeats the start of the place's fact, so it still asks
+  // "which place taught you this?" without naming it.
+  const hint = l.text.split(/[,.;:!?]/)[0].trim();
+  return {
+    say: text(c.say, `Which place taught you this: "${hint}"?`, 110),
+    answer,
+    why: text(c.why, l.text, 160),
+  };
+}
 
 export function landmarkName(id) {
   return id === "treehouse" ? "Tree house" : id.charAt(0).toUpperCase() + id.slice(1);
@@ -169,11 +270,10 @@ export function normalizeExploreItSteps(raw = {}, spark = {}) {
       answer = i === 2 ? "hidden" : [0, 1, 2, 3].find((a) => !usedAnswers.has(a));
     }
     if (answer !== "hidden") usedAnswers.add(answer);
-    const fallbackSay = answer === "hidden" ? "Find a hidden treasure! Look for the sparkle." : `Find the ${landmarks[answer].label}.`;
-    return { say: text(c.say, fallbackSay, 90), answer };
+    return clueFrom(c, answer, landmarks, spark);
   });
   if (!clues.some((c) => c.answer === "hidden")) {
-    clues[2] = { say: "Find a hidden treasure! Look for the sparkle.", answer: "hidden" };
+    clues[2] = clueFrom({}, "hidden", landmarks, spark);
   }
   return { walk: { landmarks, creatures }, find: { clues } };
 }

@@ -27,12 +27,15 @@ export const TILES = [
   { id: 20, name: "building", color: "#B5694A", land: false, swim: false },
   { id: 21, name: "dunes", color: "#E8C27A", land: true, swim: false },
   { id: 22, name: "jungle floor", color: "#5FA35A", land: true, swim: false },
+  { id: 23, name: "highlands", color: "#B4B8C0", land: true, swim: false },
+  { id: 24, name: "moon peak", color: "#7D828C", land: false, swim: false },
 ];
 
 export const T = Object.fromEntries(TILES.map((t) => [t.name.replace(/ (\w)/g, (_, c) => c.toUpperCase()).replace(/\s/g, ""), t.id]));
 // T.deepWater, T.shallowWater, T.sand, T.grass, T.trees, T.rocks, T.snow, T.ice, T.hills,
 // T.mountainPeak, T.floor, T.wall, T.crystals, T.path, T.coralReef, T.moonDust,
-// T.canyonFloor, T.river, T.bridge, T.moonRock, T.building, T.dunes, T.jungleFloor
+// T.canyonFloor, T.river, T.bridge, T.moonRock, T.building, T.dunes, T.jungleFloor,
+// T.highlands, T.moonPeak (the Moon's gray hills and peaks)
 
 // How the explorer moves: "land" walks, "swim" is the ocean biome (water, reefs and shore),
 // "both" is a diver on dry land (walks and swims).

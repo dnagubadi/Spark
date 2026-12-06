@@ -7,12 +7,12 @@ import { cleanTopic, normalizeRank, normalizeClassify } from "./rank.js";
 import { exampleFor } from "./topic-examples.js";
 import { normalizeSteps } from "./spark-format.js";
 import { hearItOfflineDraft } from "./hear-it/offline.js";
-import { exploreItOfflineDraft } from "./explore-it/offline.js";
+import { exploreItOfflineDraft, exploreItOfflineSteps } from "./explore-it/offline.js";
 
 const HINTS = {
   "hear-it": ["music", "drum", "song", "sound", "band", "guitar", "piano", "bird", "bottle", "voice", "whale", "rain", "thunder"],
   "catch-it": ["volcano", "rain", "storm", "thunder", "snow", "bee", "fish", "meteor", "lava", "asteroid", "fruit", "bug"],
-  "explore-it": ["ocean", "sea", "turtle", "space", "moon", "planet", "forest", "jungle", "cave", "city", "desert", "dinosaur", "trip", "river"],
+  "explore-it": ["ocean", "sea", "reef", "coral", "arctic", "island", "turtle", "space", "moon", "planet", "forest", "jungle", "cave", "city", "desert", "dinosaur", "trip", "river"],
   "build-it": ["rollercoaster", "bridge", "marble", "machine", "car", "rocket", "tower", "skateboard", "domino", "ramp", "robot"],
   "change-it": ["pottery", "pot", "vase", "cake", "cupcake", "pizza", "shoe", "sneaker", "robot", "hat", "bottle", "cookie", "fashion", "clay", "monster", "candle", "pumpkin"],
 };
@@ -295,6 +295,8 @@ export const STARTER_TOPICS = ["pottery", "a birthday cake", "robots", "a water 
 
 // Steps 2 and 3 without AI: each journey's steps normalizer fills every missing
 // piece from the Spark's own words (its fact, knob sentences and knob labels).
+// Explore It's starters have their own hand-written steps that teach the topic.
 export function offlineSteps(spark) {
+  if (spark?.journey === "explore-it") return normalizeSteps(spark, exploreItOfflineSteps(spark));
   return normalizeSteps(spark, {});
 }

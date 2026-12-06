@@ -26,7 +26,7 @@ and clues. You never draw maps or choose positions.`;
 
 export const EXPLORE_IT_SCHEMA = obj(["title", "content", "controls", "assets"], {
   title: str("a fun Spark name, 2 to 4 words, like 'Turtle Island'"),
-  content: obj(["thing", "biome", "explorer", "tryThis", "panelTitle", "reveal", "fact"], {
+  content: obj(["thing", "biome", "explorer", "tryThis", "panelTitle", "reveal", "fact", "goals"], {
     thing: str("the place, 1 or 2 words, like 'island'"),
     biome: oneOf(Object.keys(BIOMES)),
     explorer: oneOf(Object.keys(EXPLORERS)),
@@ -38,6 +38,17 @@ export const EXPLORE_IT_SCHEMA = obj(["title", "content", "controls", "assets"],
       after: str("1 sentence shown after the show"),
     }),
     fact: str("one true, surprising fact about this place, under 25 words"),
+    goals: {
+      type: "array",
+      description: "exactly 3 'Make it real' goals, each on a different control, at least 2 knobs; easy to harder",
+      items: obj(["control", "index", "want", "say", "why"], {
+        control: oneOf(["knob", "button"]),
+        index: int("which knob (0 to 2) or button (0 to 3) in your lists"),
+        want: oneOf(["low", "high", "add"]),
+        say: str("what to do and the real-world reason to do it, under 18 words, like 'The real Moon has no water. Turn Seas down.'"),
+        why: str("the true lesson the kid reads once it's done: why the real place is like this, under 22 words"),
+      }),
+    },
   }),
   controls: obj(["joystick", "knobs", "buttons", "ignite"], {
     joystick: obj(["label", "does"], { label: str("1 to 2 words, like 'Walk' or 'Swim'"), does: oneOf(["walk"]) }),
@@ -61,8 +72,11 @@ export function exploreItPrompt(topic, idea) {
     system: `${KID_RULES}
 
 You fill in an Explore It Spark. ${WORLD_RULE}
-The kid turns 3 knobs and presses 4 buttons to shape a world (Shape it), walks around it to visit
-4 places (Walk it), then solves 3 clues to find hidden spots (Find it). Ignite shows off the world.
+Every step teaches the basics of the topic itself. Step 1 (Shape it): the kid turns 3 knobs and
+presses 4 buttons to make the world look like the REAL place, guided by 3 "Make it real" goals;
+each goal teaches why the real place is like that. Step 2 (Walk it): they walk to 4 key parts of
+the place, each with a basic fact. Step 3 (Find it): 3 clues they answer with those facts.
+Ignite shows off the world.
 
 Biomes (the kind of world):
 ${menuLines(BIOMES)}
@@ -75,9 +89,16 @@ ${menuLines(FEATURES)}
 Ignite shows:
 ${menuLines(REVEALS)}
 
-Name every knob and button in the topic's own words (the ocean: Deep, Reef, Kelp). The "up" and
-"down" sentences say what changes on the map and teach one small true thing about places
-(water, height, warmth, plants).
+Pick knobs and features that are the real basics of this place (the Moon: craters, no water,
+peaks; a rainforest: rain, thick plants, rivers). Name every knob and button in the topic's own
+words (the ocean: Deep, Reef, Kelp). The "up" and "down" sentences say what changes on the map
+and teach one true thing about this place.
+
+Goals: each one points at one of YOUR knobs (want "low" or "high", by its index 0 to 2) or
+buttons (want "add", index 0 to 3), and must be true about the real place. A knob goal must be
+the opposite end from where that knob starts. Examples:
+  the Moon: {"control":"knob","index":0,"want":"low","say":"The real Moon has no water. Turn Seas down.","why":"The Moon has no air, so any water would boil away into space."}
+  ancient Egypt: {"control":"button","index":1,"want":"add","say":"Egypt grew up along one great river. Add the Nile.","why":"The Nile flooded every year and left rich mud, so farms could grow in the desert."}
 
 ${ASSET_RULES}`,
     user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}${idea ? `\nIdea: ${JSON.stringify(String(idea).slice(0, 120))}` : ""}`,
@@ -88,11 +109,11 @@ export const EXPLORE_IT_STEPS_SCHEMA = obj(["walk", "find"], {
   walk: obj(["landmarks", "creatures"], {
     landmarks: {
       type: "array",
-      description: "exactly 4 different places to visit",
+      description: "exactly 4 different places to visit: the 4 key parts of this place a kid should know first",
       items: obj(["does", "label", "text"], {
         does: oneOf(Object.keys(LANDMARKS)),
         label: str("its name in the topic's words, 1 to 3 words, like 'Turtle Beach'"),
-        text: str("one true, fun fact the kid reads when they get there, under 22 words"),
+        text: str("one basic, true thing about the topic the kid learns here, under 22 words"),
       }),
     },
     creatures: {
@@ -108,10 +129,11 @@ export const EXPLORE_IT_STEPS_SCHEMA = obj(["walk", "find"], {
   find: obj(["clues"], {
     clues: {
       type: "array",
-      description: "exactly 3 clues; answer is a landmark number '0' to '3' or 'hidden'; at least one 'hidden'; landmark answers all different",
-      items: obj(["say", "answer"], {
-        say: str("a riddle-like clue that uses the landmark's fact, under 14 words"),
+      description: "exactly 3 clues; answer is a landmark number '0' to '3' or 'hidden'; the last one 'hidden'; landmark answers different",
+      items: obj(["say", "answer", "why"], {
+        say: str("a question the kid answers with a fact from step 2, never naming the place, under 16 words"),
         answer: oneOf(["0", "1", "2", "3", "hidden"]),
+        why: str("shown when found: why that's the answer, one true sentence under 22 words"),
       }),
     },
   }),
@@ -122,11 +144,15 @@ export function exploreItStepsPrompt(topic, spark) {
     system: `${KID_RULES}
 
 You write steps 2 and 3 of an Explore It Spark. ${WORLD_RULE}
-Step 2 ("Walk it"): pick 4 different landmarks for the kid to visit, each with a name and a true
-fact, and 2 creatures that move around. Step 3 ("Find it"): write 3 clues. A clue's answer is a
-landmark by its number ("0" to "3", in your list's order) or "hidden" (a hidden spot that sparkles
-when the kid is near, where they find the topic's special thing). Use "hidden" at least once.
-Clues should make the kid remember a fact from step 2 ("Find where baby turtles start their trip").
+Every step teaches the basics of the topic itself.
+Step 2 ("Walk it"): pick 4 different landmarks for the kid to visit. Together they are the 4 key
+parts of this place a beginner should know (the ocean: the sunlit shallows, a coral reef, the deep
+dark zone, a hot vent). Name each in the topic's words and give it one basic, true fact. Add 2
+creatures that really live there. Step 3 ("Find it"): write 3 clues. A clue's answer is a landmark
+by its number ("0" to "3", in your list's order) or "hidden" (a hidden spot that sparkles when the
+kid is near, where they find the topic's special thing). Use "hidden" exactly once, last. The two
+landmark clues are questions the kid can only answer by remembering that place's fact ("Where is it
+too dark for plants to grow?"), never naming the place. "why" explains the answer in one sentence.
 
 Landmarks:
 ${menuLines(LANDMARKS)}

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { generateWorld, worldHash, findPath } from "../shared/explore-it/world-gen.js";
-import { normalizeExploreIt, normalizeExploreItSteps, normalizeExploreItMade, worldInput } from "../shared/explore-it/normalize.js";
+import { normalizeExploreIt, normalizeExploreItSteps, normalizeExploreItMade, worldInput, goalMet, GOAL_ZONE } from "../shared/explore-it/normalize.js";
 import {
   BIOME_IDS, EXPLORER_IDS, FEATURE_IDS, KNOB_IDS, LANDMARK_IDS, CREATURE_IDS, REVEAL_IDS, BIOMES, FEATURES, LANDMARKS, KNOB_MOVES,
 } from "../shared/explore-it/menu.js";
@@ -171,6 +171,48 @@ test("Explore It schemas only offer menu values, use known keywords, and never a
     for (const bad of ['"x"', '"y"', '"tiles"', '"seed"']) assert.ok(!words.includes(bad), bad);
   }
   assert.deepEqual(checkJSON(offlineDraft("explore-it", "the ocean"), EXPLORE_IT_SCHEMA), []);
-  const steps = { walk: { landmarks: [0, 1, 2, 3].map((i) => ({ does: LANDMARK_IDS[i], label: "A", text: "B" })), creatures: [{ does: "swim", label: "C", text: "D" }, { does: "fly", label: "E", text: "F" }] }, find: { clues: [{ say: "a", answer: "0" }, { say: "b", answer: "1" }, { say: "c", answer: "hidden" }] } };
+  const steps = { walk: { landmarks: [0, 1, 2, 3].map((i) => ({ does: LANDMARK_IDS[i], label: "A", text: "B" })), creatures: [{ does: "swim", label: "C", text: "D" }, { does: "fly", label: "E", text: "F" }] }, find: { clues: [{ say: "a", answer: "0", why: "x" }, { say: "b", answer: "1", why: "y" }, { say: "c", answer: "hidden", why: "z" }] } };
   assert.deepEqual(checkJSON(steps, EXPLORE_IT_STEPS_SCHEMA), []);
+});
+
+// Every step teaches the topic: step 1's "Make it real" goals, step 3's clues with a "why".
+test("Make it real goals: 3 on different controls, at least one knob, never done at the start", () => {
+  const body = normalizeExploreIt({
+    controls: { knobs: [{ does: "water", start: 90 }, { does: "height", start: 10 }, { does: "wild", start: 50 }] },
+    content: { goals: [
+      { control: "knob", index: 0, want: "high", say: "More sea!", why: "Oceans cover most of Earth." },
+      { control: "knob", index: 0, want: "low" },          // same control again: dropped
+      { control: "lever", index: 1 },                      // not a control: dropped
+      { control: "knob", index: 1, want: "low", say: "Flat." },
+      { control: "button", index: 9 },                     // no such button: dropped
+    ] },
+  });
+  const goals = body.content.goals;
+  assert.equal(goals.length, 3);
+  assert.equal(new Set(goals.map((g) => `${g.control}${g.index}`)).size, 3);
+  assert.ok(goals.some((g) => g.control === "knob"));
+  assert.equal(goals[0].say, "More sea!");
+  goals.forEach((g) => { assert.ok(g.say.length > 3); assert.ok(g.why.length > 3); });
+  const start = { knobs: body.controls.knobs.map((k) => k.start), features: {} };
+  goals.forEach((g) => assert.equal(goalMet(g, start, body.controls.buttons), false, JSON.stringify(g)));
+  assert.ok(body.controls.knobs[0].start < GOAL_ZONE.high);
+  assert.ok(body.controls.knobs[1].start > GOAL_ZONE.low);
+});
+
+test("offline starters: goals can all be met, steps teach the topic, every clue says why", () => {
+  for (const t of ["the ocean", "the Moon", "Mars", "rainforests", "ancient Egypt", "my backyard", "the Arctic", "caves", "a castle", "a desert", "volcanoes", "dinosaurs"]) {
+    const sp = createSpark({ topic: t, journey: "explore-it", body: offlineDraft("explore-it", t) });
+    assert.equal(sp.content.goals.length, 3, t);
+    const done = { knobs: sp.controls.knobs.map((k) => k.start), features: {} };
+    for (const g of sp.content.goals) {
+      if (g.control === "knob") done.knobs[g.index] = g.want === "low" ? 0 : 100;
+      else done.features[sp.controls.buttons[g.index].does] = 1;
+    }
+    sp.content.goals.forEach((g) => assert.ok(goalMet(g, done, sp.controls.buttons), `${t}: ${g.say}`));
+    const steps = offlineSteps(sp);
+    steps.find.clues.forEach((c) => assert.ok(c.why.length > 10, t));
+    assert.equal(steps.find.clues[2].answer, "hidden");
+  }
+  const moon = createSpark({ topic: "the Moon", journey: "explore-it", body: offlineDraft("explore-it", "the Moon") });
+  assert.deepEqual(offlineSteps(moon).walk.landmarks.map((l) => l.label), ["Big Crater", "Moon Base", "Earth View", "Lava Tube"]);
 });

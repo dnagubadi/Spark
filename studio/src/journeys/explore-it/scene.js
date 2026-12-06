@@ -167,7 +167,10 @@ export function makeWorldScene(Phaser) {
 
     update(time, delta) {
       const dt = Math.min(50, delta) / 1000;
-      const speed = 120 * (this.world.mode === "swim" ? 0.9 : 1);
+      // Walking a route (tap or "Go to") is quicker than the joystick, so a long trip
+      // across the map takes a few seconds, not ten.
+      const onRoute = !(time < this.stick.until && (this.stick.x || this.stick.y)) && this.route.length > 0;
+      const speed = (onRoute ? 220 : 120) * (this.world.mode === "swim" ? 0.9 : 1);
       let vx = 0, vy = 0;
       if (time < this.stick.until && (this.stick.x || this.stick.y)) {
         vx = this.stick.x; vy = this.stick.y;

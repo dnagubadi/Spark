@@ -363,6 +363,16 @@ export function generateWorld({ seed = 1, biome = "island", explorer = "kid", kn
     if (t === T.bridge && under[i] === T.shallowWater && isWater(before)) under[i] = before;
   }
 
+  // The Moon has no plants, grass or snow: swap any that crept in for Moon ground, and
+  // draw its hills and peaks in gray. Walkability stays the same, so spots stay reachable.
+  if (biome === "moon") {
+    const MOON = { [T.hills]: T.highlands, [T.grass]: T.moonRock, [T.snow]: T.moonRock, [T.jungleFloor]: T.moonRock, [T.mountainPeak]: T.moonPeak, [T.trees]: T.rocks };
+    for (let i = 0; i < N; i++) {
+      if (tiles[i] in MOON) tiles[i] = MOON[tiles[i]];
+      if (under[i] in MOON) under[i] = MOON[under[i]];
+    }
+  }
+
   return {
     cols, rows, tiles, under, start, mode, biome,
     spots: picked.slice(0, 4),

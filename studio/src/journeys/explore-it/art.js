@@ -6,7 +6,7 @@ import { TILES, T } from "../../../../shared/explore-it/tiles.js";
 
 const atlasCache = new Map();
 // Tiles drawn on top of the ground under them (transparent around the edges).
-export const DECOR = new Set([T.trees, T.rocks, T.crystals, T.mountainPeak, T.building, T.coralReef, T.bridge]);
+export const DECOR = new Set([T.trees, T.rocks, T.crystals, T.mountainPeak, T.moonPeak, T.building, T.coralReef, T.bridge]);
 
 function blob(ctx, x, y, r, color, edge) {
   ctx.fillStyle = color;
@@ -31,6 +31,17 @@ function drawTile(ctx, id, x, y, s) {
       ctx.beginPath(); ctx.moveTo(x + s * 0.08, y + s * 0.95); ctx.lineTo(x + s * 0.5, y + s * 0.08); ctx.lineTo(x + s * 0.92, y + s * 0.95); ctx.fill();
       ctx.fillStyle = "#F4F7FB";
       ctx.beginPath(); ctx.moveTo(x + s * 0.36, y + s * 0.36); ctx.lineTo(x + s * 0.5, y + s * 0.08); ctx.lineTo(x + s * 0.64, y + s * 0.36); ctx.fill();
+      break;
+    case T.moonPeak:
+      ctx.fillStyle = "#7D828C";
+      ctx.beginPath(); ctx.moveTo(x + s * 0.08, y + s * 0.95); ctx.lineTo(x + s * 0.5, y + s * 0.08); ctx.lineTo(x + s * 0.92, y + s * 0.95); ctx.fill();
+      ctx.fillStyle = "#C9CDD4";
+      ctx.beginPath(); ctx.moveTo(x + s * 0.36, y + s * 0.36); ctx.lineTo(x + s * 0.5, y + s * 0.08); ctx.lineTo(x + s * 0.64, y + s * 0.36); ctx.fill();
+      break;
+    case T.highlands:
+      fill(t.color);
+      ctx.strokeStyle = "#9A9FA8"; ctx.lineWidth = Math.max(1, s * 0.06);
+      ctx.beginPath(); ctx.arc(x + s * 0.5, y + s * 0.8, s * 0.3, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
       break;
     case T.crystals:
       ctx.fillStyle = "#B98CF0"; ctx.strokeStyle = "#7A4FC0"; ctx.lineWidth = Math.max(1, s * 0.05);
