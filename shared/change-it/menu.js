@@ -1,36 +1,15 @@
 // Change It: the coded behavior menu.
 //
 // Everything the AI (or a kid in Remix) can choose for a Change It Spark is listed
-// here. The drawing code in studio/src/journeys/change-it/scene.js knows how to do
+// here. The drawing code (scene.js, plus the shared renderer in studio/src/assets/) knows how to do
 // every item. If something isn't on this menu, it can't happen, so a Spark can't break.
 //
 // To add a new move: add it here, then teach scene.js how to draw it.
 
-// What the thing is built from: the main body outline.
-export const BASES = {
-  vase: "a vase or pot with a curvy belly",
-  bowl: "a wide, low bowl",
-  round: "a round ball or blob",
-  box: "a box or block with straight sides",
-  cone: "a cone, wide at the bottom, pointy at the top",
-  tower: "a tall tower or tube",
-  bottle: "a bottle with a narrow neck",
-};
-
-// Extra bits stuck onto the body. A Spark can use up to 3.
-export const PARTS = {
-  handles: "two handles on the sides",
-  lid: "a lid with a knob on top",
-  spout: "a spout on one side",
-  face: "two eyes and a smile",
-  legs: "little legs underneath",
-  antenna: "an antenna on top",
-  candles: "candles on top",
-  leaf: "a stem and a leaf on top",
-  wings: "a wing on each side",
-  wheels: "two wheels at the bottom",
-};
-export const MAX_PARTS = 3;
+// What the thing looks like (its outline, which way it lies, its parts and colors)
+// is a shared asset now, so every journey can draw the kid's topic the same way.
+// See shared/assets/menu.js. Change It keeps only its own things here: the stand,
+// the knob and button moves, the joystick, the reveals and the stage.
 
 // What the thing sits on.
 export const STANDS = {
@@ -43,12 +22,12 @@ export const STANDS = {
 
 // What a knob can do. Each Spark gives its 3 knobs 3 different moves.
 export const KNOB_MOVES = {
-  "stretch-tall": "makes it taller or shorter",
-  "stretch-wide": "makes it wider or thinner",
+  "stretch-tall": "makes it taller or shorter (longer or shorter if it lies down)",
+  "stretch-wide": "makes it wider or thinner (fatter or slimmer if it lies down)",
   "bend-sides": "bends the sides from straight to round",
   wobble: "adds wiggly bumps to the outline",
-  taper: "makes the top narrower or wider than the bottom",
-  "puff-top": "puffs the top part out",
+  taper: "makes the top (or front) narrower or wider than the bottom (or back)",
+  "puff-top": "puffs the top part (or the front) out",
 };
 
 // What a button can do.

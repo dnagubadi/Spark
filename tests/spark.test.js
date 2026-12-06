@@ -6,7 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { normalizeChangeIt } from "../shared/change-it/normalize.js";
-import { KNOB_IDS, BUTTON_IDS, PATTERNS, STICKERS, MAX_PARTS } from "../shared/change-it/menu.js";
+import { KNOB_IDS, BUTTON_IDS, PATTERNS, STICKERS } from "../shared/change-it/menu.js";
+import { MAX_PARTS } from "../shared/assets/menu.js";
 import { createSpark, normalizeSpark } from "../shared/spark-format.js";
 import { normalizeRank, looksUnsafe } from "../shared/rank.js";
 import { offlineRank, offlineDraft, singular } from "../shared/offline.js";
@@ -25,11 +26,13 @@ test("off-menu AI output is replaced with menu moves", () => {
     },
   });
   assert.equal(out.title.length, 32);
-  assert.equal(out.content.shape.base, "vase");
-  assert.equal(out.content.shape.stand, "plate");
-  assert.equal(out.content.shape.color, "#2F6FED");
-  assert.deepEqual(out.content.shape.parts, ["lid", "face", "legs"]);
-  assert.ok(out.content.shape.parts.length <= MAX_PARTS);
+  // (An old-style content.shape: it becomes the hero asset.)
+  const hero = out.assets[0];
+  assert.equal(hero.preset, "vase");
+  assert.equal(out.content.stand, "plate");
+  assert.equal(hero.color, "#2F6FED");
+  assert.deepEqual(hero.parts.map((p) => p.kind), ["lid", "face", "legs", "wings"]);
+  assert.ok(hero.parts.length <= MAX_PARTS);
   const moves = out.controls.knobs.map((k) => k.does);
   assert.ok(moves.every((m) => KNOB_IDS.includes(m)));
   assert.equal(new Set(moves).size, 3, "three knobs, three different moves");

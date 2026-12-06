@@ -6,6 +6,7 @@ import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
 import { createScene } from "./scene.js";
 import { STAGES } from "../../../../shared/change-it/menu.js";
+import { heroOf } from "../../../../shared/assets/normalize.js";
 import { sfx } from "../../lib/sfx.js";
 
 const CLOSE = 8; // within 8 points on every knob = a match
@@ -14,6 +15,7 @@ export function stepShow(ctx) {
   const { spark } = ctx;
   const { content, controls } = spark;
   const made = spark.made || {};
+  const hero = heroOf(spark);
   const state = {
     values: made.values ? [...made.values] : controls.knobs.map((k) => k.start),
     round: 0,
@@ -34,12 +36,10 @@ export function stepShow(ctx) {
   const target = () => state.challenges?.[state.round]?.targets;
 
   const sceneState = () => ({
-    base: content.shape.base,
-    parts: content.shape.parts,
-    stand: content.shape.stand,
+    asset: hero,
+    stand: content.stand,
     stageColor: STAGES[content.stage],
-    color: made.color || content.shape.color,
-    accent: content.shape.accent,
+    color: made.color || hero.color,
     moves: movesFor(state.values),
     pattern: made.pattern || null,
     stickers: made.stickers || [],

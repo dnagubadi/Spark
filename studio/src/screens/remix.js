@@ -10,8 +10,9 @@ import { go } from "../lib/router.js";
 import { session } from "../lib/session.js";
 import { normalizeSpark } from "../../../shared/spark-format.js";
 import {
-  BASES, PARTS, MAX_PARTS, STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS, JOYSTICK_MOVES, REVEALS, STAGES,
+  STANDS, KNOB_MOVES, BUTTON_MOVES, PATTERNS, STICKERS, JOYSTICK_MOVES, REVEALS, STAGES,
 } from "../../../shared/change-it/menu.js";
+import { SHAPE_IDS, ORIENTATION_IDS, PART_IDS, PARTS, MAX_PARTS } from "../../../shared/assets/menu.js";
 import { resolveSpark, saveAndShow } from "./play.js";
 import { createScene } from "../journeys/change-it/scene.js";
 import { studioShell } from "../ui/shell.js";
@@ -68,9 +69,9 @@ export function remixScreen({ id }) {
     return el;
   }
 
-  function selectField(path, options, label, onPicked) {
+  function selectField(path, options, label, onPicked, names = {}) {
     const el = h("select", { class: "select", "aria-label": label },
-      options.map((o) => h("option", { value: o, selected: get(spark, path) === o }, say(o))),
+      options.map((o) => h("option", { value: o, selected: get(spark, path) === o }, names[o] || say(o))),
     );
     el.addEventListener("change", () => { change(path, el.value); onPicked?.(el.value); });
     fields.push({ el, path, group });
@@ -125,27 +126,34 @@ export function remixScreen({ id }) {
 
   // ---- Its look ----
   group = "look";
-  const partBoxes = Object.keys(PARTS).map((part) => {
-    const box = h("input", { type: "checkbox", id: `part-${part}`, checked: spark.content.shape.parts.includes(part) });
+  // The thing's look is its "hero" asset (shared/assets/), always assets[0] in Change It.
+  const HERO = ["assets", 0];
+  const heroParts = () => spark.assets[0].parts;
+  const partBoxes = PART_IDS.map((part) => {
+    const box = h("input", { type: "checkbox", id: `part-${part}`, checked: heroParts().some((p) => p.kind === part) });
     box.addEventListener("change", () => {
-      let parts = spark.content.shape.parts.filter((p) => p !== part);
+      let parts = heroParts().filter((p) => p.kind !== part);
       if (box.checked) {
         if (parts.length >= MAX_PARTS) { box.checked = false; toast(`Up to ${MAX_PARTS} parts. Untick one first.`); return; }
-        parts = [...parts, part];
+        // A new part goes to its usual spot for this way up.
+        parts = [...parts, { kind: part, at: PARTS[part].at[spark.assets[0].orientation] }];
       }
-      change(["content", "shape", "parts"], parts);
+      change([...HERO, "parts"], parts);
     });
     return h("label", { class: "part-chip", for: `part-${part}` }, box, say(part));
   });
   const partsWrap = h("div", { class: "parts", role: "group", "aria-labelledby": "parts-label" }, partBoxes);
-  fields.push({ el: partsWrap, path: ["content", "shape", "parts"], group });
+  fields.push({ el: partsWrap, path: [...HERO, "parts"], group });
 
   const lookPanel = section("look", "Its look",
     h("div", { class: "look-grid" },
-      h("div", { class: "field" }, h("span", { class: "label" }, "Shape"), selectField(["content", "shape", "base"], Object.keys(BASES), "Shape")),
-      h("div", { class: "field" }, h("span", { class: "label" }, "Sits on"), selectField(["content", "shape", "stand"], Object.keys(STANDS), "Sits on")),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Shape"),
+        selectField([...HERO, "preset"], SHAPE_IDS, "Shape", null, { custom: `${spark.assets[0].name} shape` })),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Way up"),
+        selectField([...HERO, "orientation"], ORIENTATION_IDS, "Way up", null, { upright: "Standing up", lying: "Lying down" })),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Sits on"), selectField(["content", "stand"], Object.keys(STANDS), "Sits on")),
       h("div", { class: "field" }, h("span", { class: "label" }, "Background"), selectField(["content", "stage"], Object.keys(STAGES), "Background")),
-      h("div", { class: "field" }, h("span", { class: "label" }, "Starting color"), colorField(["content", "shape", "color"], "Starting color")),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Starting color"), colorField([...HERO, "color"], "Starting color")),
     ),
     h("span", { class: "label", id: "parts-label" }, `Parts (up to ${MAX_PARTS})`),
     partsWrap,
@@ -192,8 +200,8 @@ export function remixScreen({ id }) {
     const moves = {};
     spark.controls.knobs.forEach((k) => (moves[k.does] = k.start / 100));
     return {
-      base: spark.content.shape.base, parts: spark.content.shape.parts, stand: spark.content.shape.stand,
-      stageColor: STAGES[spark.content.stage], color: spark.content.shape.color, accent: spark.content.shape.accent,
+      asset: spark.assets[0], stand: spark.content.stand,
+      stageColor: STAGES[spark.content.stage], color: spark.assets[0].color,
       moves, pattern: null, stickers: [], spin: performance.now() / 1500, tilt: 0, reveal: null, revealDone: null,
     };
   };

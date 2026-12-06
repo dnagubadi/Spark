@@ -5,6 +5,7 @@ import { listSparks, getSpark } from "../lib/store.js";
 import { shareLink, drawQR } from "../lib/share.js";
 import { nextExplorer } from "../lib/handoff.js";
 import { journeyById } from "../../../shared/journeys.js";
+import { heroOf } from "../../../shared/assets/normalize.js";
 import { studioShell } from "../ui/shell.js";
 import { railIntent } from "../ui/rail.js";
 import { journeyIcon, plusIcon } from "../ui/icons.js";
@@ -22,7 +23,7 @@ function card(spark, selected) {
   const remixed = JSON.stringify(spark.draft?.controls) !== JSON.stringify(spark.controls) || spark.draft?.title !== spark.title;
   // The art strip: the journey's color, with a dot in the Spark's own color.
   const art = h("div", { class: `card__art card__art--${j.id}`, "aria-hidden": "true" },
-    h("div", { class: "spark-dot", style: { "--spark": spark.content?.shape?.color || "#FFFFFF" }, html: journeyIcon(j.id, 34) }),
+    h("div", { class: "spark-dot", style: { "--spark": heroOf(spark)?.color || spark.content?.shape?.color || "#FFFFFF" }, html: journeyIcon(j.id, 34) }),
   );
   return h("article", { class: `card spark-card${selected ? " is-selected" : ""}` },
     art,

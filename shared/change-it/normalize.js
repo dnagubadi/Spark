@@ -4,9 +4,9 @@
 // defaults. Run this on every Spark before playing it.
 
 import {
-  BASES, PARTS, MAX_PARTS, STANDS, KNOB_IDS, BUTTON_IDS, PATTERNS, STICKERS,
-  JOYSTICK_MOVES, REVEALS, STAGES,
+  STANDS, KNOB_IDS, BUTTON_IDS, PATTERNS, STICKERS, JOYSTICK_MOVES, REVEALS, STAGES,
 } from "./menu.js";
+import { normalizeAsset, assetFromShape, findAsset } from "../assets/normalize.js";
 
 import { text, pick, hex, num } from "../clean.js";
 
@@ -67,15 +67,19 @@ function normalizeButtons(raw) {
   });
 }
 
-// Takes { title, content, controls } in any state and returns a clean copy.
+// Takes { title, content, controls, assets } in any state and returns a clean copy.
+//
+// The thing's look is the "hero" asset (shared/assets/). Sparks saved before shared
+// assets kept it in content.shape ({ base, parts, stand, color, accent }); those are
+// turned into a hero that draws exactly the same, and the stand moves to content.stand.
 export function normalizeChangeIt(raw = {}) {
   const c = raw.content || {};
   const ctl = raw.controls || {};
-  const shape = c.shape || {};
-  const parts = Array.isArray(shape.parts)
-    ? [...new Set(shape.parts.filter((p) => p in PARTS))].slice(0, MAX_PARTS)
-    : [];
   const thing = text(c.thing, "thing", 20).toLowerCase();
+  const heroRaw = findAsset(raw.assets, "hero") || raw.assets?.[0];
+  const hero = heroRaw
+    ? normalizeAsset(heroRaw, { id: "hero", role: "hero", name: thing })
+    : assetFromShape(c.shape, thing);
 
   return {
     title: text(raw.title, "My Spark", 32),
@@ -83,13 +87,7 @@ export function normalizeChangeIt(raw = {}) {
       thing,
       tryThis: text(c.tryThis, "Turn Knob 1 all the way up.", 70),
       stage: pick(c.stage, Object.keys(STAGES), "peach"),
-      shape: {
-        base: pick(shape.base, Object.keys(BASES), "vase"),
-        parts,
-        stand: pick(shape.stand, Object.keys(STANDS), "plate"),
-        color: hex(shape.color, "#2F6FED"),
-        accent: hex(shape.accent, "#1B2A4A"),
-      },
+      stand: pick(c.stand ?? c.shape?.stand, Object.keys(STANDS), "plate"),
       panelTitle: text(c.panelTitle, "COLORS", 18).toUpperCase(),
       reveal: {
         title: text(c.reveal?.title, "THE BIG REVEAL", 22).toUpperCase(),
@@ -110,6 +108,7 @@ export function normalizeChangeIt(raw = {}) {
         does: pick(ctl.ignite?.does, Object.keys(REVEALS), "sparkle"),
       },
     },
+    assets: [hero],
   };
 }
 
@@ -166,10 +165,11 @@ export function normalizeChangeItMade(raw = {}, spark) {
   const knobs = spark?.controls?.knobs || [];
   const buttons = spark?.controls?.buttons || [];
   const colors = buttons.filter((b) => b.does === "color").map((b) => b.value);
-  const color = hex(raw.color, spark?.content?.shape?.color || "#2F6FED");
+  const start = findAsset(spark?.assets, "hero")?.color || "#2F6FED";
+  const color = hex(raw.color, start);
   return {
     values: [0, 1, 2].map((i) => num(raw.values?.[i], knobs[i]?.start ?? 50, 0, 100)),
-    color: colors.includes(color) || color === spark?.content?.shape?.color ? color : spark?.content?.shape?.color || "#2F6FED",
+    color: colors.includes(color) || color === start ? color : start,
     pattern: PATTERNS.includes(raw.pattern) ? raw.pattern : null,
     stickers: (Array.isArray(raw.stickers) ? raw.stickers : []).filter((x) => STICKERS.includes(x)).slice(0, 3),
     stars: num(raw.stars, 0, 0, 3),

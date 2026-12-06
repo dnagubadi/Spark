@@ -14,7 +14,11 @@
 //     "buttons": [ { "label", "does", "value" } x4 ],
 //     "ignite":  { "label", "does" }
 //   },
-//   "draft": { title, content, controls }   the AI's first version, kept so Remix
+//   "assets": [ { "id": "hero", "role": "hero", "name": "shark", "preset", "orientation",
+//                "profile": [...], "aspect", "parts": [...], "color", "accent", "belly" } ]
+//                                 the topic drawn as itself: one asset per role the journey
+//                                 needs (shared/assets/). Change It has a "hero".
+//   "draft": { title, content, controls, assets }   the AI's first version, kept so Remix
 //                                           can show "AI drafted this" vs "You changed this"
 //   "createdAt", "updatedAt", "shareCode", "source": "ai" | "offline"
 //   "steps": { … }               optional: content for steps 2 and 3 (from /api/steps or
@@ -77,6 +81,7 @@ export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
     title: clean.title,
     content: clean.content,
     controls: clean.controls,
+    ...(clean.assets ? { assets: clean.assets } : {}),
     draft: structuredClone(clean),
     source,
     ...(bestFit ? { bestFit } : {}),
@@ -98,6 +103,7 @@ export function normalizeSpark(spark) {
     controls: clean.controls,
     draft,
   };
+  if (clean.assets) out.assets = clean.assets;
   if (spark.steps) out.steps = normalizeSteps(out, spark.steps);
   if (spark.made) out.made = normalizeMade(out, spark.made);
   if (spark.bestFit && !JOURNEY_IDS.includes(spark.bestFit)) delete out.bestFit;

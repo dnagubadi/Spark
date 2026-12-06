@@ -7,7 +7,7 @@ This repo holds Spark, Declan's capstone (ATLS 4519, CU Boulder). Read the proje
 | Folder | What it is |
 | --- | --- |
 | `studio/` | Spark Studio, the real build (Vite + plain JS, started Nov 25, 2026). Screens in `studio/src/screens/`, journeys in `studio/src/journeys/`. |
-| `shared/` | Used by both the studio and the server: Spark format, journeys list, Change It behavior menu, AI prompts/schemas, offline mode. |
+| `shared/` | Used by both the studio and the server: Spark format, journeys list, Change It behavior menu, AI prompts/schemas, offline mode. `shared/assets/` is the shared asset format (the kid's topic drawn as itself, for every journey); `studio/src/assets/render.js` draws it. |
 | `functions/api/` | Cloudflare Pages Functions that call Claude (`rank`, `draft`, `health`). `server/claude.js` holds the one Claude call. |
 | `tests/` | `npm test` (node:test). |
 | `docs/` | The Spark documentation site (moved from `Senior_Projects/spark-site`). Plain HTML/CSS/JS, no build step. Section text lives in `docs/content/docs/*.md`. |
@@ -31,6 +31,7 @@ Run: `npm install`, then `npm run dev` (offline mode without a key; put `ANTHROP
 - Nov 16, 2026: working Change It prototype (now `prototype/change-it-v0.html`). Next: test 15 to 20 topics, tune the behavior menu, then deploy to Cloudflare around early December.
 - Nov 25, 2026: Spark Studio scaffold in `studio/`: Ask (topic + journey chips), AI ranking of all five journeys, Ranked, Try another topic, Change It end to end (p5.js), Remix form, Today's Sparks, Take it home (share code + QR link), next-explorer handoff with 2-minute idle reset, Spark-Plug gamepad + keyboard input, offline mode. Other four journeys show "coming soon".
 - Dec 4, 2026: the journey is auto-picked from the topic (`/api/classify`, `shared/topic-examples.js`). Every journey is 3 steps on a shared step host (`studio/src/journeys/step-host.js`), with steps 2 and 3 written in the background by `/api/steps`. Change It: Make it · Move it (Matter.js) · Show it. Hear It is built (Tone.js): Play it · Stack it · Match it. Catch It, Explore It and Build It are next (handoffs 06b to 06d).
+- Dec 5, 2026: shared assets. A Spark has a top-level `assets` list (one asset per role, Change It uses `hero`): an outline as 6 to 12 widths, `upright` or `lying`, up to 4 parts with positions, colors. The AI describes it as data; `normalizeAsset` clamps it; one renderer draws it. The old 7 bases are presets, and old saves (`content.shape`) migrate on load.
 - Goal: the digital side running by the end of fall 2026; the Spark-Plug controller next semester.
 
 ---
