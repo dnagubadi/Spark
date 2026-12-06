@@ -81,10 +81,10 @@ export function askScreen() {
   window.addEventListener("keydown", typeAnywhere, true);
 
   const el = studioShell({
-    bg: "lively",
+    bg: "home",
     mainClass: "ask",
     main: [
-      h("h1", { id: "ask-title" }, "What are you ", h("span", { class: "hl" }, "curious"), " about?"),
+      h("h1", { id: "ask-title" }, "What are you curious about?"),
       form,
       h("ul", { class: "chip-row", "aria-label": "Ideas" }, chips.map((c) => h("li", {}, c))),
     ],

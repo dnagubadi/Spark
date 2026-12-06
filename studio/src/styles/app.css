@@ -49,6 +49,48 @@ body[data-bg="calm"]::before { opacity: 0.4; animation: none; }
 @keyframes drift { to { transform: translate(4%, -3%) rotate(8deg) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none !important; } }
 
+/* ---- Home (Ask) background: the soft shapes move faster, and palette
+   swatches float around the edges, well clear of the question. They lean
+   away from the pointer a little (ui/shell.js sets --px and --py). ---- */
+body[data-bg="home"]::before { animation: drift-home 16s ease-in-out infinite alternate; }
+@keyframes drift-home {
+  0%   { transform: translate(-3%, 2%) rotate(-6deg) scale(1); }
+  50%  { transform: translate(3%, -2%) rotate(5deg) scale(1.1); }
+  100% { transform: translate(-1%, -4%) rotate(12deg) scale(1.04); }
+}
+.bg-swatches { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
+body[data-bg="home"] .bg-swatches { display: block; }
+.bg-swatches i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
+  translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px);
+  transition: translate 600ms var(--ease, ease-out);
+}
+.bg-swatches i::before {
+  content: ""; position: absolute; inset: 0; background: var(--c); border-radius: 22%;
+  box-shadow: 0 10px 24px rgb(27 42 74 / 0.12);
+  animation: swatch-in 700ms var(--ease, ease-out) backwards, swatch-float var(--t) ease-in-out infinite alternate;
+  animation-delay: var(--w), calc(var(--w) + 700ms);
+}
+.bg-swatches i.is-dot::before { border-radius: 50%; }
+.bg-swatches i.is-dome::before { border-radius: 999px 999px 12% 12%; height: 50%; top: 25%; }
+.bg-swatches i.is-ring::before { background: none; border: calc(var(--s) * 0.16) solid var(--c); border-radius: 50%; box-shadow: none; }
+@keyframes swatch-in { from { opacity: 0; transform: scale(0.3) rotate(-40deg); } }
+@keyframes swatch-float {
+  from { transform: translateY(-14px) rotate(var(--r0)); }
+  to   { transform: translateY(18px) rotate(var(--r1)); }
+}
+@media (max-width: 900px) { .bg-swatches i { --k: 0.6; width: calc(var(--s) * 0.6); height: calc(var(--s) * 0.6); opacity: 0.7; } .bg-swatches i.is-mid { display: none; } }
+@media (max-width: 720px) {
+  .bg-swatches i { display: none; }
+  .bg-swatches i:nth-child(3), .bg-swatches i:nth-child(5), .bg-swatches i:nth-child(8), .bg-swatches i:nth-child(9) { display: block; }
+  .bg-swatches i:nth-child(3) { --y: 90%; } .bg-swatches i:nth-child(5) { --y: 94%; }
+  .bg-swatches i:nth-child(8) { --y: 89%; --x: 80%; } .bg-swatches i:nth-child(9) { --y: 95%; --x: 55%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-swatches i { transition: none; translate: none; }
+  .bg-swatches i::before { animation: none !important; transform: rotate(var(--r0)); }
+}
+
 .skip-link {
   position: absolute; left: var(--sp-4); top: -4rem; z-index: 100;
   padding: var(--sp-3) var(--sp-4); background: var(--navy); color: var(--cream); border-radius: var(--radius-md);
@@ -313,7 +355,6 @@ dialog.menu::backdrop { background: rgb(27 42 74 / 0.55); }
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-6);
   padding: var(--sp-8) var(--gutter) var(--sp-7); text-align: center;
 }
-.ask h1 .hl { background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); padding: 0 0.12em; border-radius: 0.2em; }
 .ask-form { width: 100%; display: flex; flex-direction: column; gap: var(--sp-3); }
 .ask-row { display: flex; gap: var(--sp-3); align-items: stretch; }
 .ask-input {
