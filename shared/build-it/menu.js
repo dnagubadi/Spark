@@ -1,75 +1,69 @@
-// Build It: the coded behavior menu.
-//
-// Everything the AI (or a kid in Remix) can choose for a Build It Spark is listed
-// here. The physics code (shared/build-it/world.js) knows how to make every item.
-// The AI never places a piece, a goal or a wall and never writes a coordinate:
-// levels are hand-made in ./levels.js, and only the kid places pieces.
-//
-// Build It's three steps: Tune it (drop things on a test bench and turn the knobs),
-// Build it (place pieces to get your thing into the goal), Run it (3 tricky levels),
-// then Ignite replays the last machine as a show.
+// Build It: the coded menu. A Build It Spark is the kid's topic as a thing with
+// 4 main parts: its body plus 3 parts that each do a job. The kid meets the parts,
+// builds the thing one part at a time, then tests it and asks "what if this part
+// was missing?". The AI picks jobs, parts and the test from these lists and writes
+// the words; how each job changes the test is coded in test-sim.js.
 
-export { STAGES } from "../change-it/menu.js";
-
-// The things that roll, fall and fly. Each is a coded Matter.js body in world.js.
-// "topic" is the kid's topic itself, with a body made from its outline (shared/assets).
-export const THINGS = {
-  topic: "the topic itself (its own shape, from the Spark's machine asset)",
-  ball: "a ball that rolls and bounces",
-  marble: "a small, heavy marble",
-  cart: "a little cart on two wheels",
-  crate: "a box that slides and tumbles",
-  egg: "an egg: wobbles if it lands too hard",
-  rocket: "a rocket that boosts upward for a moment after it's dropped",
+// What each part does. Part 1 is always the body ("hold").
+export const JOBS = {
+  hold: "the main body: holds everything together",
+  power: "makes it go (an engine, a flame, muscles, magma, a motor)",
+  move: "helps it move well (wheels, wings, legs, fins, a sail, support legs)",
+  steer: "steers, stops or steadies it (brakes, a rudder, a vent, cross beams)",
+  protect: "keeps it safe (a shell, a heat shield, a roof, a helmet)",
+  sense: "notices what's ahead (eyes, a headlight, an antenna, sensors)",
 };
-export const THING_IDS = Object.keys(THINGS);
+export const PART_JOBS = ["power", "move", "steer", "protect", "sense"];
 
-// Pieces the kid can place. Each Spark gets a toolbox of 4 different ones.
-export const PIECES = {
-  ramp: "a straight ramp",
-  curve: "a curved ramp, like a skate bowl",
-  spring: "a springy pad that bounces things up",
-  seesaw: "a seesaw that tips when something lands",
-  fan: "a fan that blows things the way it points",
-  paddle: "a spinning paddle wheel",
-  bucket: "a cup that catches things (tilt it to pour)",
-  domino: "a domino that falls and knocks the next thing",
+// The test in step 3: what the thing does when it works.
+export const ACTIONS = {
+  drive: "rolls or drives along the ground (car, coaster, train, bike, skateboard)",
+  walk: "walks or hops along (dog, robot, dinosaur, frog, horse)",
+  fly: "takes off, flies and lands (plane, bird, bee, dragon, helicopter)",
+  float: "floats and sails across water (boat, ship, duck, whale, submarine)",
+  launch: "blasts straight up into the sky (rocket, firework, space shuttle)",
+  erupt: "erupts and spills lava (volcano, geyser)",
+  carry: "stays standing while heavy things land on it (bridge, tower, house, castle)",
 };
-export const PIECE_IDS = Object.keys(PIECES);
+export const ACTION_IDS = Object.keys(ACTIONS);
 
-// What a knob tunes in step 1 (and keeps tuning later). 3 different per Spark.
+// The jobs that matter in each test. A Spark's 3 parts have 3 different jobs from its list.
+export const ACTION_JOBS = {
+  drive: ["power", "move", "steer", "sense", "protect"],
+  walk: ["power", "move", "steer", "sense", "protect"],
+  fly: ["power", "move", "steer", "sense", "protect"],
+  float: ["power", "move", "steer", "protect"],
+  launch: ["power", "move", "steer", "protect"],
+  erupt: ["power", "move", "steer"],
+  carry: ["move", "steer", "protect"],
+};
+
+// How each job's part usually looks (shared asset part kinds), per test.
+export const DEFAULT_KIND = {
+  drive: { power: "flame", move: "wheels", steer: "brakes", sense: "light", protect: "shield" },
+  walk: { power: "spikes", move: "legs", steer: "tail", sense: "antenna", protect: "shield" },
+  fly: { power: "propeller", move: "wings", steer: "tail-fin", sense: "light", protect: "shield" },
+  float: { power: "propeller", move: "sail", steer: "tail-fin", protect: "shield" },
+  launch: { power: "flame", move: "fins-side", steer: "antenna", protect: "shield" },
+  erupt: { power: "flame", move: "spout", steer: "chimney" },
+  carry: { move: "legs", steer: "beams", protect: "shield" },
+};
+
+// What goes wrong without each job: the choices when the kid guesses in "what if".
+export const WITHOUT = {
+  power: "It can't get going.",
+  move: "It tries, but it hardly moves.",
+  steer: "It can't stop or stay steady, so it crashes.",
+  protect: "Things hit it and it gets damaged.",
+  sense: "It bumps right into something.",
+};
+
+// The 3 knobs while building. The words are the Spark's; what they do is coded.
 export const KNOB_MOVES = {
-  gravity: "how hard things fall, from the Moon to Jupiter",
-  bounce: "how bouncy things are",
-  slide: "how slippery or grippy surfaces are",
-  weight: "how heavy the thing is",
-  size: "how big the thing is",
-  wind: "a breeze blowing left or right",
+  tall: "makes the body taller or shorter",
+  wide: "makes the body wider or thinner",
+  place: "slides the part you're adding along the body",
 };
 export const KNOB_IDS = Object.keys(KNOB_MOVES);
 
-// Twists that make a step 3 round harder. Coded in world.js and step-run.js.
-export const TWISTS = {
-  none: "no twist",
-  moon: "Moon gravity: everything falls slowly",
-  slippery: "everything is icy",
-  "few-pieces": "only 3 pieces allowed",
-  "must-bounce": "the thing has to touch a spring on the way",
-  "ring-bell": "ring the bell on the way to the goal",
-};
-export const TWIST_IDS = Object.keys(TWISTS);
-
-// What Ignite does at the end.
-export const REVEALS = {
-  "slow-mo": "your machine runs in slow motion with a trail",
-  fireworks: "fireworks burst when the thing lands in the goal",
-  parade: "all 4 things run your machine one after another",
-  blueprint: "the screen turns into a blueprint of your machine, with labels",
-};
-export const REVEAL_IDS = Object.keys(REVEALS);
-
-export const GRID = { cols: 24, rows: 14 }; // the build area, in cells
-export const CELL = 40;                     // world units per cell (960 × 560 world)
-export const MAX_PIECES = 6;
-export const ANGLES = { min: -60, max: 60, step: 15 };
-export const SIZES = { min: 2, max: 6 };    // piece length in cells
+export { STAGES } from "../change-it/menu.js";

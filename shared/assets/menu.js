@@ -72,6 +72,13 @@ export const PARTS = {
   antenna: { says: "an antenna on top (robot, bug)", at: { upright: 1, lying: 0.9 } },
   candles: { says: "candles on top (cake)", at: { upright: 1, lying: 0.5 } },
   leaf: { says: "a stem and a leaf on top (fruit, plant)", at: { upright: 1, lying: 0.5 } },
+  propeller: { says: "a spinning propeller or fan at one end (plane nose, boat back, windmill top)", at: { upright: 1, lying: 1 } },
+  sail: { says: "a mast with a sail on top (sailboat)", at: { upright: 0.7, lying: 0.5 } },
+  brakes: { says: "brake pads near the bottom (coaster car, bike, train)", at: { upright: 0, lying: 0.5 } },
+  light: { says: "a bright lamp or headlight (lighthouse top, car front, robot chest)", at: { upright: 0.85, lying: 0.95 } },
+  chimney: { says: "a pipe or vent on top that lets smoke, steam or lava out (volcano vent, train, factory)", at: { upright: 1, lying: 0.75 } },
+  shield: { says: "a tough plate or shell over the top (heat shield, turtle shell, helmet, roof)", at: { upright: 0.8, lying: 0.5 } },
+  beams: { says: "criss-cross support beams underneath (bridge, tower, stilts)", at: { upright: 0, lying: 0.5 } },
 };
 export const PART_IDS = Object.keys(PARTS);
 export const MAX_PARTS = 4;

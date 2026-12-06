@@ -1,96 +1,94 @@
-// Build It, step 2 "Build it": place pieces to get your thing into the goal.
-// Buttons pick toolbox pieces, the joystick moves them, knob 1 turns and knob 2
-// lengthens; Ignite tests the machine. Done when the thing lands in the goal once.
+// Build It, step 2 "Build it": an empty blueprint. Add the 4 parts in order, each with a
+// guide line and why real ones have it. The knobs shape the body (tall, wide) and slide
+// the part you just added. Done when all 4 parts are on.
 import { h } from "../../lib/dom.js";
+import { sfx } from "../../lib/sfx.js";
 import { controlStrip } from "../../ui/controls.js";
 import { STAGES } from "../../../../shared/build-it/menu.js";
-import { LEVELS } from "../../../../shared/build-it/levels.js";
-import { knobSettings } from "../../../../shared/build-it/world.js";
-import { PIECE_COLORS } from "./draw.js";
-import { workbench } from "./bench.js";
+import { liveCanvas, blueprint, drawMachine } from "./draw.js";
+import { partsPanel } from "./parts-panel.js";
 
-// The strip in steps 2 and 3: knobs 1 and 2 shape the piece, knob 3 is the Spark's
-// first physics knob, buttons are the toolbox, Ignite tests.
-export function buildControls(spark, igniteLabel = "Test it!") {
-  const { controls, content } = spark;
-  const k = controls.knobs[0];
-  return {
-    joystick: { label: "Move the piece", does: "cursor" },
-    knobs: [
-      { label: "Turn", does: "turn", low: "Up", high: "Down", start: 75 },
-      { label: "Length", does: "length", low: "Short", high: "Long", start: 50 },
-      { ...k, label: k.label },
-    ],
-    buttons: content.toolbox.map((t) => ({ label: t.label, does: t.does })),
-    ignite: { label: igniteLabel, does: "test" },
-  };
-}
-
-export function stepBuild(ctx, bench) {
+export function stepBuild(ctx, made) {
   const { spark } = ctx;
   const { content, controls } = spark;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const caption = h("p", { class: "caption", "aria-live": "polite" }, h("b", {}, "Build it! "), "Getting your level ready…");
+  const parts = content.parts;
+  let guides = parts.map((p, i) => ({ say: i === 0 ? `Start with the ${p.label.toLowerCase()}.` : `Now add the ${p.label.toLowerCase()}.`, why: p.does }));
+  ctx.stepsReady.then((steps) => { guides = steps.build.guides; if (made.built < 4) prompt(); });
+
+  const caption = h("p", { class: "caption", "aria-live": "polite" });
   const say = (lead, rest) => caption.replaceChildren(h("b", {}, lead), rest);
-  const holder = h("div", { class: "build-row" });
-  let wb = null;
-  let misses = 0;
-  let facts = [];
-  let strip = null;
-
-  const physics = () => knobSettings([controls.knobs[0]], [bench.extra]);
-
-  const sc = buildControls(spark);
-  strip = controlStrip({
-    controls: sc,
-    buttonArt: (b) => PIECE_COLORS[b.does],
-    onKnob: (i, v) => {
-      if (i === 2) bench.extra = v;
-      wb?.knob(i, v);
-    },
-    onButton: (i) => wb?.button(i),
-    onIgnite: () => {
-      if (ctx.isDone() && !wb?.isTesting()) return ctx.next();
-      if (wb?.test()) say("Testing! ", "Watch where it goes.");
-      else say("Reset. ", "Change your machine, then press Ignite to test again.");
-    },
-    onStick: (x, y) => wb?.stick(x, y),
+  const box = h("div", { class: "build-box", role: "img", "aria-label": `Your ${content.thing}, being built.` });
+  const stage = h("div", { class: "stage build-stage" }, box, caption);
+  const panel = partsPanel(spark, {
+    title: "BUILD ORDER",
+    onPick: (i) => add(i),
+    status: (i) => (i < made.built ? "✓ On" : i === made.built ? "Add next" : ""),
   });
-  strip.setKnob(2, bench.extra);
-
-  ctx.stepsReady.then((steps) => {
-    const b = steps.build;
-    facts = b.facts;
-    const level = LEVELS[b.level];
-    wb = workbench({
-      spark, level, build: spark.made?.build || [], physics, stageColor: STAGES[content.stage], reduced,
-      setStripKnob: (i, v) => strip.setKnob(i, v),
-      say,
-      onChange: (build) => ctx.saveMade({ build }),
-      onTouch: (kind) => {
-        const f = facts.find((x) => x.piece === kind);
-        const t = content.toolbox.find((x) => x.does === kind);
-        if (f) say(`${t?.label || kind}: `, f.text);
-      },
-      onWin: () => {
-        say(`Into the ${content.goalLabel}! `, ctx.isDone() ? "It works again. Press Ignite for Run it." : "Your machine works. Press Ignite for the last step.");
-        ctx.done();
-      },
-      onMiss: () => {
-        misses++;
-        if (misses >= 5) {
-          say("Hint: ", "Try a ramp from the start toward the goal.");
-          wb.toolboxEl.querySelector(".tool-card")?.classList.add("is-hint");
-        } else say("So close! ", "Move a piece, then press Ignite to test again.");
-      },
-    });
-    holder.replaceChildren(h("div", { class: "stage build-stage", style: { "--stage-bg": STAGES[content.stage] } }, wb.box, caption), wb.toolboxEl);
-    say(`${b.say} `, "Press a button to pick a piece.");
-  });
-
-  const el = h("div", { class: "step step--build-build board-build" }, holder, strip.el);
-  return {
-    el,
-    cleanup() { strip.cleanup(); wb?.cleanup(); },
+  const paint = () => {
+    panel.paint({ hint: made.built < 4 ? made.built : null });
+    box.setAttribute("aria-label", `Your ${content.thing}: ${made.built} of 4 parts on${made.built ? ` (${parts.slice(0, made.built).map((p) => p.label).join(", ")})` : ""}.`);
   };
+
+  function prompt() {
+    if (made.built >= 4) return;
+    say(`Step ${made.built + 1} of 4: `, guides[made.built].say);
+  }
+
+  function add(i) {
+    if (made.built >= 4) { say(`${parts[i].label}: `, parts[i].does); return; }
+    if (i !== made.built) { say("Not yet! ", `${guides[made.built].say} It's part ${made.built + 1}.`); return; }
+    made.built++;
+    sfx.pop();
+    say(`${parts[i].label} on! `, guides[i].why);
+    paint();
+    ctx.saveMade(made);
+    if (made.built === 4 && !ctx.isDone()) {
+      setTimeout(() => { say(`Your ${content.thing} is built! `, "Turn the knobs to shape it, then press Ignite to test it."); ctx.done(); }, 3200);
+    } else setTimeout(() => made.built < 4 && prompt(), 3600);
+  }
+
+  // Knobs: tall, wide, and slide the newest part along the body.
+  const settle = controls.knobs.map(() => ({ timer: null, from: null }));
+  function knob(i, v) {
+    const k = controls.knobs[i];
+    const s = settle[i];
+    if (k.does === "tall" || k.does === "wide") {
+      if (s.from === null) s.from = made[k.does];
+      made[k.does] = v;
+    } else {
+      const part = Math.max(0, made.built - 2); // the asset part index of the newest part
+      if (made.built < 2) return;
+      if (s.from === null) s.from = made.at[part];
+      made.at[part] = v;
+    }
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => {
+      if (s.from !== null && v !== s.from) { say(`${k.label}: `, v > s.from ? k.up : k.down); ctx.saveMade(made); }
+      s.from = null;
+    }, 280);
+  }
+
+  const view = liveCanvas(box, (g, w, hgt) => {
+    blueprint(g, w, hgt, STAGES[content.stage]);
+    if (made.built === 0) {
+      drawMachine(g, spark, made, w, hgt, { upTo: 0 });
+    } else drawMachine(g, spark, made, w, hgt, { ghost: made.built < 4, upTo: made.built });
+  });
+
+  const strip = controlStrip({
+    controls,
+    buttonArt: () => "#FFF6E9",
+    onKnob: knob,
+    onButton: (i) => add(i),
+    onIgnite: () => (ctx.isDone() ? ctx.next() : made.built < 4 ? add(made.built) : null),
+    onStick: () => {},
+  });
+  strip.setKnob(0, made.tall); strip.setKnob(1, made.wide); strip.setKnob(2, made.at[Math.max(0, made.built - 2)]);
+  settle.forEach((s) => { clearTimeout(s.timer); s.from = null; });
+
+  paint();
+  if (made.built >= 4) { say("All 4 parts are on! ", "Turn the knobs to shape it, then press Ignite to test it."); ctx.done(); } else prompt();
+
+  const el = h("div", { class: "step step--build-build board-build" }, h("div", { class: "build-row" }, stage, panel.el), strip.el);
+  return { el, cleanup() { view.remove(); strip.cleanup(); settle.forEach((s) => clearTimeout(s.timer)); } };
 }

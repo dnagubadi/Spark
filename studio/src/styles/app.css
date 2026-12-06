@@ -812,6 +812,24 @@ html[data-big="true"] .plug-btn { white-space: normal; line-height: 1.1; padding
 .tool-edit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
 .tool-edit[hidden] { display: none; }
 .color-input { width: 3rem; height: var(--tap); border: 2px solid var(--line); border-radius: var(--radius-sm); padding: 2px; background: var(--white); }
+.part-card { min-height: 4rem; padding: var(--sp-2) var(--sp-3); }
+.part-card:disabled { cursor: default; opacity: 0.6; }
+.part-card__text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; }
+.part-card__job { font-size: var(--fs-small); color: var(--ink-soft, #44506B); }
+.part-card__status { font-size: var(--fs-small); font-weight: var(--fw-strong); }
+.part-card__status:empty { display: none; }
+.guess { display: grid; gap: var(--sp-2); width: 100%; padding: var(--sp-3); border: 3px dashed var(--navy); border-radius: var(--radius-md); background: var(--cream); }
+.guess-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+@media (max-width: 900px) { .guess-row { grid-template-columns: 1fr; } }
+.guess[hidden] { display: none; }
+.guess-q { margin: 0; font-weight: var(--fw-strong); }
+.guess-btn { justify-content: flex-start; text-align: left; white-space: normal; min-height: var(--tap); height: auto; padding: var(--sp-2) var(--sp-3); }
+.part-edits { display: grid; gap: var(--sp-3); }
+.part-edit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); padding: var(--sp-3); border: 2px solid var(--line); border-radius: var(--radius-md); background: var(--white); }
+.part-edit__title { grid-column: 1 / -1; margin: 0; font-size: var(--fs-h3); }
+.part-edit__wide { grid-column: 1 / -1; }
+.part-edit__fixed { display: flex; align-items: center; min-height: var(--tap); }
+@media (max-width: 700px) { .part-edit { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tool-card.is-hint { animation: none; outline: 4px solid var(--navy); } }
 @media (max-width: 900px) {
   .build-row { grid-template-columns: 1fr; }

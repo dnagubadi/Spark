@@ -1,10 +1,10 @@
 // Build It: the JSON shapes the AI must answer in, and what we ask it.
-// Every pick is an enum built from shared/build-it/menu.js and levels.js.
-// The AI never places pieces, writes coordinates or invents levels.
+// Every pick is an enum built from shared/build-it/menu.js and the shared asset parts.
+// The AI names the thing's real main parts and what they do; the test is coded.
 import { KID_RULES, menuLines, sparkSummary } from "../prompts.js";
 import { assetSchema, ASSET_RULES } from "../assets/prompt.js";
-import { THINGS, PIECES, KNOB_MOVES, TWISTS, REVEALS, STAGES } from "./menu.js";
-import { LEVELS } from "./levels.js";
+import { PARTS as ASSET_PARTS } from "../assets/menu.js";
+import { JOBS, PART_JOBS, ACTIONS, ACTION_JOBS, STAGES } from "./menu.js";
 
 const obj = (required, properties) => ({ type: "object", additionalProperties: false, required, properties });
 const str = (description) => ({ type: "string", description });
@@ -12,124 +12,114 @@ const int = (description) => ({ type: "integer", description });
 const oneOf = (values) => ({ type: "string", enum: values });
 
 const KNOB = obj(["label", "does", "low", "high", "start", "up", "down"], {
-  label: str("1 or 2 words in the topic's words, like 'Riders'"),
-  does: oneOf(Object.keys(KNOB_MOVES)),
-  low: str("1 word for the low end, like 'Moon'"),
-  high: str("1 word for the high end, like 'Jupiter'"),
+  label: str("1 or 2 words in the topic's words"),
+  does: oneOf(["tall", "wide", "place"]),
+  low: str("1 word for the low end"),
+  high: str("1 word for the high end"),
   start: int("0 to 100, where the knob starts"),
-  up: str("what the kid sees when they turn it up, plus one true thing about forces; under 20 words"),
+  up: str("what changes when the kid turns it up, plus one true thing about why real ones are shaped this way; under 20 words"),
   down: str("same, for turning it down; under 20 words"),
+});
+
+const PART = obj(["label", "kind", "job", "does", "without"], {
+  label: str("the real name of this main part, 1 to 3 words, like 'Chain lift' or 'Magma chamber'"),
+  kind: { type: "string", enum: Object.keys(ASSET_PARTS), description: "how it's drawn (must match one of the asset's parts)" },
+  job: oneOf(PART_JOBS),
+  does: str("what this part really does, in one or two short sentences a 7-year-old understands; under 28 words"),
+  without: str("what would happen to the real thing without this part, under 14 words, without naming the part"),
 });
 
 export const BUILD_IT_SCHEMA = obj(["title", "content", "controls", "assets"], {
   title: str("a fun Spark name, 2 to 4 words"),
-  content: obj(["thing", "tryThis", "stage", "panelTitle", "goalLabel", "toolbox", "reveal", "fact"], {
-    thing: str("the topic's thing that rolls or flies, 1 or 2 words, like 'coaster car'"),
-    tryThis: str("a first thing to try, under 9 words"),
+  content: obj(["thing", "action", "stage", "tryThis", "panelTitle", "body", "parts", "reveal", "fact"], {
+    thing: str("the thing the kid builds, 1 or 2 words, like 'rollercoaster car' or 'volcano'"),
+    action: oneOf(Object.keys(ACTIONS)),
     stage: oneOf(Object.keys(STAGES)),
-    panelTitle: str("1 or 2 words naming the things, like CARS"),
-    goalLabel: str("1 or 2 words: where the thing is going, like 'Station'"),
-    toolbox: {
-      type: "array",
-      description: "exactly 4 different pieces; include ramp or curve",
-      items: obj(["label", "does"], { label: str("1 or 2 words in the topic's words, like 'Drop'"), does: oneOf(Object.keys(PIECES)) }),
-    },
-    reveal: obj(["title", "text", "after"], {
-      title: str("2 to 3 words, like THE BIG RIDE"),
-      text: str("1 to 2 sentences: Ignite replays the kid's machine as a show, plus a real fact"),
-      after: str("1 sentence shown after the show"),
+    tryThis: str("a first thing to try, under 9 words"),
+    panelTitle: str("1 or 2 words over the parts, like PARTS"),
+    body: obj(["label", "does"], {
+      label: str("the main body's real name, 1 to 3 words, like 'Car' or 'Cone'"),
+      does: str("what the body does, under 28 words"),
     }),
-    fact: str("one true, surprising fact about the forces in this topic, under 25 words"),
+    parts: { type: "array", description: "exactly 3 more main parts, with 3 different jobs", items: PART },
+    reveal: obj(["title", "text", "after"], {
+      title: str("2 to 3 words, like FIRST RIDE"),
+      text: str("1 sentence: Ignite tests the kid's build"),
+      after: str("1 sentence shown after a test that worked"),
+    }),
+    fact: str("one true, surprising fact about how this thing works, under 25 words"),
   }),
-  controls: obj(["joystick", "knobs", "buttons", "ignite"], {
-    joystick: obj(["label", "does"], { label: str("2 to 3 words, like 'Move the piece'"), does: oneOf(["cursor"]) }),
-    knobs: { type: "array", description: "exactly 3 knobs with 3 different moves", items: KNOB },
-    buttons: {
-      type: "array",
-      description: "exactly 4 things to drop; the first is always 'topic' (the topic itself)",
-      items: obj(["label", "does", "value"], {
-        label: str("1 or 2 words, like 'Little car'"),
-        does: oneOf(Object.keys(THINGS)),
-        value: str("its color as #RRGGBB"),
-      }),
-    },
-    ignite: obj(["label", "does"], { label: str("2 words, like 'Ride it'"), does: oneOf(Object.keys(REVEALS)) }),
+  controls: obj(["joystick", "knobs", "ignite"], {
+    joystick: obj(["label", "does"], { label: str("2 words, like 'Look around'"), does: oneOf(["cursor"]) }),
+    knobs: { type: "array", description: "exactly 3 knobs: tall, wide, place, in that order", items: KNOB },
+    ignite: obj(["label", "does"], { label: str("2 words, like 'Ride it!'"), does: oneOf(Object.keys(ACTIONS)) }),
   }),
   assets: {
     type: "array",
-    description: "exactly 1 asset, role machine: the topic's thing, drawn as itself (it rolls down the ramps)",
+    description: "exactly 1 asset, role machine: the thing, drawn as itself, with exactly the 3 parts' kinds as its parts",
     items: assetSchema(["machine"]),
   },
 });
+
+const jobLines = Object.entries(ACTION_JOBS).map(([a, jobs]) => `  ${a}: ${jobs.join(", ")}`).join("\n");
 
 export function buildItPrompt(topic, idea) {
   return {
     system: `${KID_RULES}
 
-You fill in a Build It Spark. Build It is a coded physics sandbox in 3 steps: the kid drops things
-on a test bench and turns 3 knobs to change the physics (Tune it), places pieces to get their thing
-into the goal (Build it), then beats 3 tricky machines (Run it). Ignite replays the machine as a
-show. You pick things, pieces, knob moves and the Ignite show from the menus and write the words.
-You never place pieces, write coordinates or invent levels.
+You fill in a Build It Spark. Build It teaches how a real thing works by building it: the kid
+meets its 4 main parts (Meet the parts), builds it one part at a time (Build it), then tests it
+and takes a part away to see what that part really does (Test it). The test is coded; you pick
+what the thing does in the test and which job each part has, and you write the words.
 
-Things to drop (button 1 is always "topic": the kid's topic itself, rolling):
-${menuLines(THINGS)}
-Pieces (pick 4 different ones; include ramp or curve):
-${menuLines(PIECES)}
-Knob moves (pick 3 different ones):
-${menuLines(KNOB_MOVES)}
-Ignite shows:
-${menuLines(REVEALS)}
-Stages: ${Object.keys(STAGES).join(", ")}
+Pick the thing to build for the topic: the topic itself if it's a thing (a rollercoaster, a
+volcano, a rocket), or the main thing in it (bees: a bee; bridges: a bridge; the ocean: a submarine).
 
-Name every thing, piece, knob and the goal in the topic's own words (a rollercoaster: Coaster,
-Drop, Loop, Boost; Station). The "up" and "down" sentences say what the kid will see change and
-teach one small true thing about forces (gravity, bounce, friction, weight).
+Tests (what the thing does when it works):
+${menuLines(ACTIONS)}
+Jobs (part 1 is always the body; the other 3 parts have 3 different jobs, chosen from the test's list):
+${menuLines(JOBS)}
+Jobs that count in each test:
+${jobLines}
+
+Name the REAL main parts of the real thing, with their real names (a volcano: Cone, Magma
+chamber, Lava flow, Vent). "does" teaches what that part really does, plainly. "without" says
+what would really go wrong without it. This is the lesson, so make it true and simple.
+Each part's "kind" is how it is drawn: pick the closest asset part (a magma chamber can be
+"flame", a vent "chimney", a chain lift "flame" or "propeller"). The asset must list exactly those
+3 kinds as its parts.
 
 ${ASSET_RULES}`,
     user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}${idea ? `\nIdea: ${JSON.stringify(String(idea).slice(0, 120))}` : ""}`,
   };
 }
 
-const levelLines = Object.entries(LEVELS).map(([id, l]) =>
-  `  ${id}: difficulty ${l.difficulty}${l.needs ? `, needs a ${l.needs}` : ""}${l.bell ? ", has a bell" : ""}`).join("\n");
-
-export const BUILD_IT_STEPS_SCHEMA = obj(["build", "run"], {
-  build: obj(["level", "say", "facts"], {
-    level: oneOf(Object.keys(LEVELS)),
-    say: str("under 10 words, like 'Get the car into the station!'"),
-    facts: {
+export const BUILD_IT_STEPS_SCHEMA = obj(["build", "test"], {
+  build: obj(["guides"], {
+    guides: {
       type: "array",
-      description: "one fact per toolbox piece, about the force or machine it shows",
-      items: obj(["piece", "text"], { piece: oneOf(Object.keys(PIECES)), text: str("one true fact, under 20 words") }),
-    },
-  }),
-  run: obj(["rounds"], {
-    rounds: {
-      type: "array",
-      description: "exactly 3 rounds on 3 different levels, getting harder",
-      items: obj(["level", "twist", "say"], {
-        level: oneOf(Object.keys(LEVELS)),
-        twist: oneOf(Object.keys(TWISTS)),
-        say: str("under 10 words, in the topic's words"),
+      description: "exactly 4 guide lines, one per part in order (body first)",
+      items: obj(["say", "why"], {
+        say: str("what to add now, under 12 words, like 'Add the chain lift.'"),
+        why: str("why real ones have it, one true fact, under 24 words"),
       }),
     },
+  }),
+  test: obj(["goal", "after"], {
+    goal: str("the test's goal in the topic's words, under 10 words"),
+    after: str("1 sentence inviting a 'what if': take a part away and guess what happens"),
   }),
 });
 
 export function buildItStepsPrompt(topic, spark) {
+  const parts = (spark?.content?.parts || []).map((p, i) => `${i + 1}. ${p.label} (${p.job}): ${p.does}`).join("\n");
   return {
     system: `${KID_RULES}
 
-You write steps 2 and 3 of a Build It Spark. Step 2 ("Build it"): one easy level (difficulty 1)
-where the kid places pieces to get their thing into the goal; each piece shows a fact the first
-time the thing touches it. Step 3 ("Run it"): 3 rounds on 3 different levels, easy to hard, each
-with a twist. Levels are hand-made; you only pick them by name:
-${levelLines}
-Twists:
-${menuLines(TWISTS)}
-"must-bounce" only works if the toolbox has a spring; "ring-bell" only on a level with a bell.
-Write every line in the topic's own words.`,
-    user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}\nStep 1 Spark: ${sparkSummary(spark)}\nToolbox: ${JSON.stringify(spark?.content?.toolbox || [])}`,
+You write steps 2 and 3 of a Build It Spark. Step 2 ("Build it"): the kid adds the 4 parts in
+order; for each, write what to add and one true fact about why real ones have it (don't repeat
+the part's "does" line word for word). Step 3 ("Test it"): the goal of the test and a line
+inviting the kid to take a part away and guess what happens.`,
+    user: `Topic: ${JSON.stringify(String(topic).slice(0, 80))}\nStep 1 Spark: ${sparkSummary(spark)}\nParts:\n${parts}`,
   };
 }

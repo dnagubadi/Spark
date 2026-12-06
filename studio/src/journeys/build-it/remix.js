@@ -1,16 +1,17 @@
-// Build It: the Remix screen. Rename things, pieces and knobs, swap them for other
-// menu items, pick colors and the Ignite show, or clear the machine.
-// Every list only holds coded menu items, so a remix can't break the Spark.
+// Build It: the Remix screen. Rename the thing and its parts, rewrite what each part
+// does, swap a part for another coded part, pick the test and the background, or
+// clear the build. Every list only holds coded menu items, so a remix can't break the Spark.
 import { h, toast } from "../../lib/dom.js";
 import { go } from "../../lib/router.js";
 import { session } from "../../lib/session.js";
 import { normalizeSpark } from "../../../../shared/spark-format.js";
-import { THINGS, PIECES, KNOB_MOVES, REVEALS, STAGES } from "../../../../shared/build-it/menu.js";
+import { ACTIONS, ACTION_JOBS, STAGES } from "../../../../shared/build-it/menu.js";
+import { PARTS as ASSET_PARTS } from "../../../../shared/assets/menu.js";
 import { saveAndShow } from "../../screens/play.js";
 import { studioShell } from "../../ui/shell.js";
 import { ctaButton } from "../../ui/cta.js";
 import { journeySwitch } from "../../ui/journey-switch.js";
-import { PIECE_COLORS } from "./draw.js";
+import { jobName } from "./parts-panel.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -25,7 +26,7 @@ export function buildItRemixScreen(original) {
 
   function mark() {
     for (const f of fields) {
-      const changed = JSON.stringify(get(spark, f.path)) !== JSON.stringify(get(draft, f.path));
+      const changed = draft ? JSON.stringify(get(spark, f.path)) !== JSON.stringify(get(draft, f.path)) : false;
       f.el.classList.toggle("is-ai", !changed);
       f.el.classList.toggle("is-changed", changed);
     }
@@ -46,7 +47,7 @@ export function buildItRemixScreen(original) {
   function selectField(path, options, label, show = say, redraw = false) {
     const el = h("select", { class: "select", "aria-label": label },
       options.map((o) => h("option", { value: String(o), selected: String(get(spark, path)) === String(o) }, show(o))));
-    el.addEventListener("change", () => change(path, typeof get(spark, path) === "number" ? Number(el.value) : el.value, redraw));
+    el.addEventListener("change", () => change(path, el.value, redraw));
     fields.push({ el, path });
     return el;
   }
@@ -63,38 +64,41 @@ export function buildItRemixScreen(original) {
 
   const nameField = textField(["title"], "Name", 32);
   nameField.id = "remix-name";
+  const action = spark.content.action;
 
-  const thingsTable = table("Things to drop", ["Button", "Its name", "What it is", "Color"], spark.controls.buttons.map((b, i) => row(
-    `Button ${i + 1}`,
-    textField(["controls", "buttons", i, "label"], `Thing ${i + 1} name`, 16),
-    i === 0 ? h("span", {}, `Your ${spark.content.thing}`) : selectField(["controls", "buttons", i, "does"], Object.keys(THINGS).filter((t) => t !== "topic"), `Thing ${i + 1}`),
-    colorField(["controls", "buttons", i, "value"], `Thing ${i + 1} color`),
-  )));
-  const toolsTable = table("Toolbox pieces", ["Piece", "Its name", "What it does"], spark.content.toolbox.map((t, i) => row(
-    h("span", { style: { color: PIECE_COLORS[t.does] } }, `■ Piece ${i + 1}`),
-    textField(["content", "toolbox", i, "label"], `Piece ${i + 1} name`, 14),
-    selectField(["content", "toolbox", i, "does"], Object.keys(PIECES), `Piece ${i + 1}`, (k) => `${say(k)}: ${PIECES[k]}`, true),
-  )));
-  const knobsTable = table("Knobs", ["Knob", "Its name", "What it changes", "Low / high"], spark.controls.knobs.map((_, i) => row(
+  // One card per part: name, job and look on one row, then what it does and what goes wrong without it.
+  const field = (label, input, wide = false) => h("label", { class: `field${wide ? " part-edit__wide" : ""}` }, h("span", { class: "label" }, label), input);
+  const partCards = spark.content.parts.map((p, i) => h("div", { class: "part-edit" },
+    h("h3", { class: "part-edit__title" }, `Part ${i + 1}`),
+    field("Its name", textField(["content", "parts", i, "label"], `Part ${i + 1} name`, 20)),
+    i === 0 ? field("Its job", h("span", { class: "part-edit__fixed" }, jobName("hold", action)))
+      : field("Its job", selectField(["content", "parts", i, "job"], ACTION_JOBS[action], `Part ${i + 1} job`, (j) => jobName(j, action), true)),
+    i === 0 ? field("Looks like", h("span", { class: "part-edit__fixed" }, `Your ${spark.content.thing}`))
+      : field("Looks like", selectField(["content", "parts", i, "kind"], Object.keys(ASSET_PARTS), `Part ${i + 1} looks like`, say, true)),
+    field("What it does", textField(["content", "parts", i, "does"], `What part ${i + 1} does`, 160), true),
+    i === 0 ? null : field("Without it…", textField(["content", "parts", i, "without"], `Without part ${i + 1}`, 120), true),
+  ));
+
+  const knobsTable = table("Knobs", ["Knob", "Its name", "Low / high"], spark.controls.knobs.map((k, i) => row(
     `Knob ${i + 1}`,
     textField(["controls", "knobs", i, "label"], `Knob ${i + 1} name`),
-    selectField(["controls", "knobs", i, "does"], Object.keys(KNOB_MOVES), `Knob ${i + 1} move`, (k) => `${k}: ${KNOB_MOVES[k]}`, true),
     h("div", { class: "btn-row" }, textField(["controls", "knobs", i, "low"], `Knob ${i + 1} low word`, 14), textField(["controls", "knobs", i, "high"], `Knob ${i + 1} high word`, 14)),
   )));
 
-  const lookPanel = h("section", { class: "card" }, h("h2", { class: "card__title" }, "The machine"),
+  const look = h("section", { class: "card" }, h("h2", { class: "card__title" }, "The test and the look"),
     h("div", { class: "look-grid" },
-      h("div", { class: "field" }, h("span", { class: "label" }, "Goal name"), textField(["content", "goalLabel"], "Goal name", 14)),
+      h("div", { class: "field" }, h("span", { class: "label" }, "The test"), selectField(["content", "action"], Object.keys(ACTIONS), "The test", (k) => `${say(k)}: ${ACTIONS[k].split(" (")[0]}`, true)),
       h("div", { class: "field" }, h("span", { class: "label" }, "Background"), selectField(["content", "stage"], Object.keys(STAGES), "Background")),
       h("div", { class: "field" }, h("span", { class: "label" }, "Ignite name"), textField(["controls", "ignite", "label"], "Ignite name", 14)),
-      h("div", { class: "field" }, h("span", { class: "label" }, "Ignite show"), selectField(["controls", "ignite", "does"], Object.keys(REVEALS), "Ignite show", (k) => `${say(k)}: ${REVEALS[k]}`)),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Main color"), colorField(["assets", 0, "color"], "Main color")),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Parts color"), colorField(["assets", 0, "accent"], "Parts color")),
     ),
     h("button", { type: "button", class: "btn", onclick: () => {
-      spark.made = { ...(spark.made || {}), build: [] };
+      spark.made = {};
       spark = normalizeSpark(spark);
       session.working = spark;
-      toast("Your machine is cleared. Build a new one!");
-    } }, "Clear my machine"),
+      toast("Your build is cleared. Build it again!");
+    } }, "Clear my build"),
   );
 
   const finish = (save) => {
@@ -121,10 +125,10 @@ export function buildItRemixScreen(original) {
         h("div", { class: "field" }, h("label", { for: "remix-name" }, "Name"), nameField),
       ),
       h("div", { class: "remix-panels" },
-        h("section", { class: "card" }, h("h2", { class: "card__title" }, "Things to drop"), thingsTable),
-        h("section", { class: "card" }, h("h2", { class: "card__title" }, "Toolbox"), h("p", { class: "muted small" }, "These are the pieces you build with in steps 2 and 3."), toolsTable),
+        h("section", { class: "card" }, h("h2", { class: "card__title" }, "The parts"),
+          h("p", { class: "muted small" }, "Each part has one job. In step 3 you find out what happens without it."), h("div", { class: "part-edits" }, partCards)),
         h("section", { class: "card" }, h("h2", { class: "card__title" }, "Knobs"), knobsTable),
-        lookPanel,
+        look,
         h("p", { class: "muted small" }, "Every list only holds things Spark already knows, so a remix can't break the Spark."),
         journeySwitch(spark),
       ),

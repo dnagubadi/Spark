@@ -37,15 +37,15 @@ export const TOPIC_EXAMPLES = [
   { topic: "the arctic", journey: "explore-it" },
   { topic: "mars", journey: "explore-it" },
   { topic: "a castle", journey: "explore-it" },
-  // build-it: forces and machines
+  // build-it: how things work (machines and structures built part by part)
   { topic: "rollercoasters", journey: "build-it" },
   { topic: "bridges", journey: "build-it" },
-  { topic: "marble runs", journey: "build-it" },
+  { topic: "trains", journey: "build-it" },
   { topic: "rockets", journey: "build-it" },
-  { topic: "catapults", journey: "build-it" },
-  { topic: "dominoes", journey: "build-it" },
-  { topic: "paper airplanes", journey: "build-it" },
-  { topic: "pinball", journey: "build-it" },
+  { topic: "submarines", journey: "build-it" },
+  { topic: "skyscrapers", journey: "build-it" },
+  { topic: "helicopters", journey: "build-it" },
+  { topic: "race cars", journey: "build-it" },
   // catch-it: living things and trade-offs
   { topic: "bees", journey: "catch-it" },
   { topic: "meteor showers", journey: "catch-it" },
