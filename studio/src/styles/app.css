@@ -1040,3 +1040,51 @@ dialog.menu::backdrop { background: rgb(27 42 74 / 0.55); }
 .finish__facts li { padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-control); background: var(--sky); font-size: var(--fs-small); line-height: var(--lh-snug); }
 .finish .btn-row { justify-content: flex-start; margin-top: var(--sp-2); }
 .card__art .topic-pic { width: 5.5rem; height: 5.5rem; }
+
+/* ---- Type options preview (#/type). Scoped: changes nothing else. ---- */
+.ty { padding: var(--sp-5) var(--gutter) var(--sp-8); overflow: auto; }
+.ty-intro { max-width: 60rem; margin-bottom: var(--sp-5); }
+.ty-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
+@media (max-width: 1100px) { .ty-grid { grid-template-columns: 1fr; } }
+.ty-col { display: flex; flex-direction: column; gap: var(--sp-4); color: var(--navy); }
+.ty-head { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-small); min-height: 6.5rem; }
+.ty-head strong { font-size: var(--fs-lead); }
+.ty-frame {
+  background: var(--white); border: var(--outline); border-radius: var(--radius-card, 1.25rem);
+  padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; align-items: center; text-align: center;
+  font-size: 0.75rem; /* everything inside is in em, so this is the scale */
+}
+.ty-frame--left { align-items: flex-start; text-align: left; }
+.ty-frame p { margin: 0; }
+.ty-input { width: 100%; border: 3px solid var(--navy); border-radius: 1em; padding: 0.9em 1.2em; text-align: left; color: #5d6781; font-size: var(--ty-lead); }
+.ty-chips { display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: center; font-size: var(--ty-body); }
+.ty-chips--left { justify-content: flex-start; }
+.ty-chip { border: 2px solid var(--navy); border-radius: 999px; padding: 0.35em 0.9em; font-weight: 700; }
+.ty-chip.is-on { background: var(--navy); color: var(--white); }
+.ty-btns { display: flex; align-items: center; gap: 1em; margin-top: 0.5em; }
+.ty-btn { background: var(--navy); color: var(--white); border-radius: 1em; padding: 0.6em 1.6em; font-weight: 700; font-size: var(--ty-body); }
+.ty-title, .ty-heading, .ty-sub { font-family: var(--ty-display); line-height: 1.1; }
+.ty-title { font-size: var(--ty-title); font-weight: var(--ty-title-w); }
+.ty-heading { font-size: var(--ty-heading); font-weight: var(--ty-heading-w); }
+.ty-sub { font-size: var(--ty-sub); font-weight: var(--ty-sub-w); }
+.ty-lead { font-size: var(--ty-lead); line-height: 1.25; }
+.ty-body { font-size: var(--ty-body); line-height: 1.5; }
+.ty-small { font-size: var(--ty-small); color: var(--ink); }
+.ty-card-title { font: var(--ty-card); line-height: 1.25; }
+.ty-label { font: var(--ty-label); letter-spacing: var(--ty-track, 0); text-transform: var(--ty-case, none); color: var(--ink); margin-top: 0.4em !important; }
+
+.ty-now {
+  --ty-display: var(--font-display); --ty-title: 4em; --ty-title-w: 800; --ty-heading: 1.875em; --ty-heading-w: 800;
+  --ty-sub: 2.5em; --ty-sub-w: 800; --ty-lead: 1.5em; --ty-body: 1.25em; --ty-small: 1.125em;
+  --ty-card: 800 1.5em var(--font-display); --ty-label: 700 0.875em var(--font-body); --ty-track: 0.08em; --ty-case: uppercase;
+}
+.ty-a {
+  --ty-display: var(--font-display); --ty-title: 4em; --ty-title-w: 800; --ty-heading: 1.875em; --ty-heading-w: 600;
+  --ty-sub: 1.875em; --ty-sub-w: 600; --ty-lead: 1.25em; --ty-body: 1.25em; --ty-small: 1.125em;
+  --ty-card: 700 1.25em var(--font-body); --ty-label: 700 1.125em var(--font-body);
+}
+.ty-b {
+  --ty-display: "Fredoka", var(--font-display); --ty-title: 4em; --ty-title-w: 600; --ty-heading: 1.875em; --ty-heading-w: 500;
+  --ty-sub: 1.875em; --ty-sub-w: 500; --ty-lead: 1.25em; --ty-body: 1.25em; --ty-small: 1.125em;
+  --ty-card: 700 1.25em var(--font-body); --ty-label: 700 1.125em var(--font-body);
+}
