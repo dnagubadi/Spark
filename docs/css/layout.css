@@ -92,13 +92,13 @@
 }
 
 /* Current page: filled pill + underline bar, so it's not color alone */
-.site-nav a[aria-current="page"] {
+.site-nav a[aria-current] {
   background: var(--color-surface-inverse);
   color: var(--color-text-inverse);
   box-shadow: inset 0 -4px 0 var(--orange-500);
 }
 
-.site-nav a[aria-current="page"]:focus-visible { outline-color: var(--color-focus); }
+.site-nav a[aria-current]:focus-visible { outline-color: var(--color-focus); }
 
 /* ---- Sections ---- */
 .section {

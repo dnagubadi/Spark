@@ -52,8 +52,8 @@ h1, h2, h3, h4 {
 
 h1 { font-size: var(--text-3xl); font-weight: var(--weight-heavy); letter-spacing: -0.035em; }
 h2 { font-size: var(--text-2xl); }
-h3 { font-size: var(--text-xl); line-height: var(--leading-snug); }
-h4 { font-size: var(--text-lg); line-height: var(--leading-snug); }
+h3 { font-size: var(--text-base); font-weight: var(--weight-bold); line-height: var(--leading-snug); letter-spacing: 0; }
+h4 { font-size: var(--text-base); font-weight: var(--weight-bold); line-height: var(--leading-snug); letter-spacing: 0; }
 
 p, ul, ol, dl, blockquote, table, figure {
   margin: 0 0 var(--space-5);
@@ -152,8 +152,6 @@ code {
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ember);
 }
 

@@ -55,7 +55,7 @@
   font-size: var(--text-lg);
 }
 
-/* Primary: orange fill, navy text, chunky "pressable" edge */
+/* Primary: navy fill, cream text, chunky "pressable" edge (matches the Studio) */
 .btn--primary {
   --btn-bg: var(--color-primary);
   --btn-fg: var(--color-on-primary);
@@ -116,7 +116,9 @@
 .on-inverse .btn--ghost { --btn-fg: var(--orange-300); }
 .on-inverse .btn--ghost:hover { --btn-bg: rgb(255 248 239 / 0.1); --btn-fg: var(--color-text-inverse); }
 
-.on-inverse .btn--primary { --btn-border: var(--orange-300); box-shadow: 0 3px 0 var(--orange-700); }
+/* On navy the main button flips to cream with navy text */
+.on-inverse .btn--primary { --btn-bg: var(--cream); --btn-fg: var(--blue-700); --btn-border: var(--cream); box-shadow: 0 3px 0 var(--sun); }
+.on-inverse .btn--primary:hover { --btn-bg: var(--white); box-shadow: 0 5px 0 var(--sun); }
 
 /* Disabled: muted fill + dashed edge + not-allowed cursor */
 .btn:disabled,
