@@ -19,20 +19,23 @@
   --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
 
-  /* ---- Type scale (about 1.25 per step). The only font sizes Studio uses. ---- */
-  --fs-label: 0.875rem;  /* 14px  eyebrow labels ONLY: bold, uppercase, 0.08em tracking */
-  --fs-small: 1.125rem;  /* 18px  meta text, captions, helper text (the floor for reading) */
-  --fs-body:  1.25rem;   /* 20px  body, buttons, inputs */
-  --fs-lead:  1.5rem;    /* 24px  lead paragraphs, card titles */
-  --fs-h3:    1.875rem;  /* 30px  panel headings, top bar title */
-  --fs-h2:    2.5rem;    /* 40px  section headings, Ranked best-fit name */
-  --fs-h1:    clamp(2.75rem, 4.5vw, 4rem); /* 44 to 64px  one per screen */
+  /* ---- Type scale: four sizes. Title, heading, body, small.
+     The old names (label, lead, h2) point at one of the four so nothing
+     else has to pick a size of its own. ---- */
+  --fs-small: 1.125rem;  /* 18px  labels, meta text, helper text (the floor for reading) */
+  --fs-body:  1.25rem;   /* 20px  body, buttons, inputs, captions */
+  --fs-h3:    1.875rem;  /* 30px  headings: panels, cards, dialogs, the top bar title */
+  --fs-h1:    clamp(2.75rem, 4.5vw, 4rem); /* 44 to 64px  the page title, one per screen */
+  --fs-label: var(--fs-small);
+  --fs-lead:  var(--fs-body);
+  --fs-h2:    var(--fs-h3);
 
   --lh-tight: 1.1;   /* display */
   --lh-snug:  1.25;  /* card titles, leads */
   --lh-body:  1.5;
 
-  --fw-display: 800;      /* Bricolage Grotesque, h1 to h3 */
+  --fw-title: 800;        /* Bricolage Grotesque: the page title and the wordmark only */
+  --fw-display: 600;      /* Bricolage, every other heading */
   --fw-display-soft: 600; /* Bricolage, idea titles */
   --fw-body: 400;
   --fw-strong: 700;
