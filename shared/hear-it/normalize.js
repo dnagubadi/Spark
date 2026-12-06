@@ -5,7 +5,7 @@
 // {
 //   "title": "Storm Band",
 //   "content": {
-//     "thing": "storm", "tryThis": "Tap Thunder, then turn Cave up.", "stage": "sky",
+//     "thing": "storm", "voice": "thunder", "art": "cloud-with-lightning-and-rain", "tryThis": "Tap Thunder, then turn Cave up.", "stage": "sky",
 //     "tempo": 88, "scale": "spooky", "visual": "rings",
 //     "lanes": [[0,-1,-1,-1, 3,-1,-1,-1, 0,-1,0,-1, 3,-1,-1,-1], [-1 x16], [-1 x16]],
 //     "panelTitle": "STORM SOUNDS",
@@ -23,9 +23,14 @@
 // - lanes: 3 lists of 16 numbers, one per step of the loop. -1 = quiet, 0..3 = play pad 1..4.
 //   48 small numbers, so it fits in the Take it home QR code. Lane 1 is the AI's starter beat.
 // - buttons[].does is the pad's sound; value is its note: a step 0..7 into the scale.
+// - voice: the topic sound (shared/hear-it/voices.js) that "voice" pads play; "none" if no
+//   voice fits. art: a picture id from shared/topic-art.js, shown on the stage (or null).
+//   Both are re-picked from the topic words when missing, so old Sparks get them too.
 // - knobs have the same shape as Change It's, so the control strip works unchanged.
 
 import { text, pick, num, intList } from "../clean.js";
+import { VOICES, VOICE_IDS, findVoice } from "./voices.js";
+import { findArt } from "../topic-art.js";
 import { SOUND_IDS, EFFECT_IDS, SCALES, VISUALS, REVEALS, STAGES, TEMPO, STEPS, LANES, ROUND_IDS } from "./menu.js";
 
 const DEFAULT_BEAT = [0, -1, -1, -1, 0, -1, -1, -1, 0, -1, -1, -1, 0, -1, -1, -1];
@@ -76,9 +81,9 @@ function normalizeKnobs(raw) {
   return knobs;
 }
 
-function normalizePads(raw) {
+function normalizePads(raw, voice) {
   const list = Array.isArray(raw) ? raw.slice(0, 4) : [];
-  return DEFAULT_PADS.map((fallback, i) => {
+  const pads = DEFAULT_PADS.map((fallback, i) => {
     const b = list[i] || fallback;
     return {
       label: text(b.label, fallback.label, 16),
@@ -86,15 +91,34 @@ function normalizePads(raw) {
       value: num(b.value, fallback.value, 0, 7),
     };
   });
+  // The topic sound is always on a pad (pad 1 unless the Spark put it elsewhere),
+  // and with no voice there is nothing for a voice pad to play.
+  if (voice === "none") {
+    pads.forEach((p, i) => { if (p.does === "voice") p.does = DEFAULT_PADS[i].does; });
+  } else if (!pads.some((p) => p.does === "voice")) {
+    pads[0] = { label: VOICES[voice]?.call || "Topic", does: "voice", value: 0 };
+  }
+  return pads;
 }
 
-export function normalizeHearIt(raw = {}) {
+// The topic sound: the Spark's pick if it's on the menu, else the closest match to its words.
+export function pickVoice(raw, ...words) {
+  if (raw === "none") return "none";
+  if (VOICE_IDS.includes(raw)) return raw;
+  return findVoice(...words) || "none";
+}
+
+export function normalizeHearIt(raw = {}, topic = "") {
   const c = raw.content || {};
   const ctl = raw.controls || {};
+  const thing = text(c.thing, "sound", 24);
+  const voice = pickVoice(c.voice, thing, topic, raw.title);
   return {
     title: text(raw.title, "Sound Lab", 32),
     content: {
-      thing: text(c.thing, "sound", 24),
+      thing,
+      voice,
+      art: findArt(c.art, thing, topic, raw.title),
       tryThis: text(c.tryThis, "Tap a pad, then turn Knob 1.", 60),
       stage: pick(c.stage, Object.keys(STAGES), "sky"),
       tempo: num(c.tempo, TEMPO.start, TEMPO.min, TEMPO.max),
@@ -112,7 +136,7 @@ export function normalizeHearIt(raw = {}) {
     controls: {
       joystick: { label: text(ctl.joystick?.label, "Move around", 22), does: "cursor" },
       knobs: normalizeKnobs(ctl.knobs),
-      buttons: normalizePads(ctl.buttons),
+      buttons: normalizePads(ctl.buttons, voice),
       ignite: { label: text(ctl.ignite?.label, "Play it", 14), does: pick(ctl.ignite?.does, Object.keys(REVEALS), "stars") },
     },
   };

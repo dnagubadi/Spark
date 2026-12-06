@@ -9,8 +9,10 @@
 
 export { STAGES } from "../change-it/menu.js";
 
-// What a pad can sound like. Every one is a Tone.js synth defined in sound.js.
+// What a pad can sound like. "voice" plays the Spark's topic sound (shared/hear-it/voices.js);
+// the rest are Tone.js synths defined in sound.js.
 export const SOUNDS = {
+  voice: "the Spark's own topic sound: a real recording of the topic (see voices.js), played at the pad's note",
   drum: "a deep boom, like a big drum",
   snap: "a short snap or clap",
   tick: "a tiny metal tick, like a hi-hat",
@@ -21,7 +23,7 @@ export const SOUNDS = {
   whoosh: "a swooshing wind sound",
 };
 // Sounds that play a real note (the others ignore the note).
-export const PITCHED = ["drum", "bell", "pluck", "bass"];
+export const PITCHED = ["voice", "drum", "bell", "pluck", "bass"];
 
 // The notes a pad can play. Each scale has 8 steps, so any pick sounds nice.
 // A pad's note is a step number 0..7 into the Spark's scale, never a raw note.

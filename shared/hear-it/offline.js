@@ -1,5 +1,7 @@
 // Hear It without AI: hand-written starters for the topics the expo sees most,
 // and a fill-in-the-blanks template for everything else.
+import { VOICES, findVoice } from "./voices.js";
+import { findArt } from "../topic-art.js";
 const Q = -1;
 const quiet = () => Array(16).fill(Q);
 
@@ -9,7 +11,7 @@ const STARTERS = [
     body: {
       title: "Drum Circle",
       content: {
-        thing: "drums", tryThis: "Tap Boom, then turn Size down.", stage: "sun", tempo: 100, scale: "happy", visual: "waveform",
+        thing: "drums", voice: "none", art: "drum", tryThis: "Tap Boom, then turn Size down.", stage: "sun", tempo: 100, scale: "happy", visual: "waveform",
         lanes: [[0, Q, 2, Q, 1, Q, 2, Q, 0, 0, 2, Q, 1, Q, 2, Q], quiet(), quiet()],
         panelTitle: "DRUM KIT",
         reveal: { title: "THE BIG JAM", text: "Press Ignite to play your beat. Drums are one of the oldest instruments people ever made.", after: "What a jam! Add another lane." },
@@ -35,7 +37,7 @@ const STARTERS = [
     body: {
       title: "Storm Band",
       content: {
-        thing: "storm", tryThis: "Tap Thunder, then turn Cave up.", stage: "sky", tempo: 88, scale: "spooky", visual: "rings",
+        thing: "storm", voice: "thunder", art: "cloud with lightning and rain", tryThis: "Tap Thunder, then turn Cave up.", stage: "sky", tempo: 88, scale: "spooky", visual: "rings",
         lanes: [[0, Q, Q, Q, 1, Q, 1, Q, 0, Q, 0, Q, 1, Q, Q, Q], quiet(), quiet()],
         panelTitle: "STORM SOUNDS",
         reveal: { title: "THE BIG STORM", text: "Press Ignite to play your storm song. Thunder is air heated by lightning, expanding fast.", after: "Your storm rolled through. Stack some more." },
@@ -49,7 +51,7 @@ const STARTERS = [
           { label: "Wind", does: "filter", low: "Muffled", high: "Clear", start: 70, up: "Clearer, like the storm is right here.", down: "Muffled, like hearing it from inside." },
         ],
         buttons: [
-          { label: "Thunder", does: "drum", value: 0 }, { label: "Rain", does: "shaker", value: 4 },
+          { label: "Thunder", does: "voice", value: 0 }, { label: "Rain", does: "shaker", value: 4 },
           { label: "Wind", does: "whoosh", value: 2 }, { label: "Zap", does: "bell", value: 7 },
         ],
         ignite: { label: "Play storm", does: "stars" },
@@ -61,7 +63,7 @@ const STARTERS = [
     body: {
       title: "Bird Chorus",
       content: {
-        thing: "birds", tryThis: "Tap Tweet, then turn Size up.", stage: "peach", tempo: 110, scale: "happy", visual: "air",
+        thing: "birds", voice: "birds", art: "bird", tryThis: "Tap Tweet, then turn Size up.", stage: "peach", tempo: 110, scale: "happy", visual: "air",
         lanes: [[1, Q, Q, 1, Q, Q, 2, Q, 1, Q, Q, 1, Q, 3, Q, Q], quiet(), quiet()],
         panelTitle: "BIRD CALLS",
         reveal: { title: "DAWN CHORUS", text: "Press Ignite for the dawn chorus. Many birds sing most at sunrise.", after: "The whole forest woke up! Add more birds." },
@@ -75,7 +77,7 @@ const STARTERS = [
           { label: "Flutter", does: "wobble", low: "Still", high: "Flutter", start: 20, up: "It flutters and shimmers.", down: "Steady and still." },
         ],
         buttons: [
-          { label: "Hoot", does: "bass", value: 1 }, { label: "Tweet", does: "bell", value: 6 },
+          { label: "Hoot", does: "bass", value: 1 }, { label: "Tweet", does: "voice", value: 0 },
           { label: "Chirp", does: "pluck", value: 4 }, { label: "Wings", does: "whoosh", value: 0 },
         ],
         ignite: { label: "Sing!", does: "confetti" },
@@ -87,7 +89,7 @@ const STARTERS = [
     body: {
       title: "Ocean Song",
       content: {
-        thing: "ocean", tryThis: "Tap Whale, then turn Deep down.", stage: "sky", tempo: 76, scale: "dreamy", visual: "waveform",
+        thing: "ocean", voice: "waves", art: "water wave", tryThis: "Tap Whale, then turn Deep down.", stage: "sky", tempo: 76, scale: "dreamy", visual: "waveform",
         lanes: [[2, Q, Q, Q, Q, Q, Q, Q, 2, Q, Q, Q, 0, Q, Q, Q], quiet(), quiet()],
         panelTitle: "SEA SOUNDS",
         reveal: { title: "DEEP SONG", text: "Press Ignite to play your ocean song. Whale songs can travel for miles underwater.", after: "The ocean sang back! Stack another lane." },
@@ -102,7 +104,7 @@ const STARTERS = [
         ],
         buttons: [
           { label: "Whale", does: "bass", value: 0 }, { label: "Bubble", does: "pluck", value: 5 },
-          { label: "Wave", does: "shaker", value: 0 }, { label: "Shell", does: "bell", value: 3 },
+          { label: "Wave", does: "voice", value: 0 }, { label: "Shell", does: "bell", value: 3 },
         ],
         ignite: { label: "Play sea", does: "waves" },
       },
@@ -112,12 +114,14 @@ const STARTERS = [
 
 function template(t) {
   const word = (t.split(" ").slice(-1)[0] || "sound");
+  const voice = findVoice(t) || "none";
+  const call = VOICES[voice]?.call;
   return {
     title: `${word[0].toUpperCase()}${word.slice(1)} Sounds`,
     content: {
-      thing: word, tryThis: "Tap Boom, then turn Size.", stage: "sun", tempo: 96, scale: "happy", visual: "waveform",
-      lanes: [[0, Q, Q, Q, 1, Q, Q, Q, 0, Q, 0, Q, 1, Q, Q, Q], quiet(), quiet()],
-      panelTitle: "SOUNDS",
+      thing: word, voice, art: t, tryThis: call ? `Tap ${call}, then turn Size.` : "Tap Boom, then turn Size.", stage: "sun", tempo: 96, scale: "happy", visual: "waveform",
+      lanes: [call ? [0, Q, 2, Q, 1, Q, 2, Q, 2, Q, Q, Q, 1, Q, 2, Q] : [0, Q, Q, Q, 1, Q, Q, Q, 0, Q, 0, Q, 1, Q, Q, Q], quiet(), quiet()],
+      panelTitle: call ? `${word.toUpperCase()} JAM` : "SOUNDS",
       reveal: { title: "THE BIG SHOW", text: `Press Ignite to play your ${word} song.`, after: "What a song! Stack some more." },
       fact: "Every sound is air wiggling back and forth, very fast.",
     },
@@ -129,8 +133,10 @@ function template(t) {
         { label: "Clear", does: "filter", low: "Muffled", high: "Clear", start: 80, up: "Bright and clear.", down: "Muffled, like under a blanket." },
       ],
       buttons: [
-        { label: "Boom", does: "drum", value: 0 }, { label: "Tap", does: "tick", value: 4 },
-        { label: "Shake", does: "shaker", value: 2 }, { label: "Ding", does: "bell", value: 5 },
+        call ? { label: call, does: "voice", value: 0 } : { label: "Boom", does: "drum", value: 0 },
+        { label: "Tap", does: "tick", value: 4 },
+        call ? { label: "Boom", does: "drum", value: 0 } : { label: "Shake", does: "shaker", value: 2 },
+        { label: "Ding", does: "bell", value: 5 },
       ],
       ignite: { label: "Play it", does: "stars" },
     },
@@ -138,6 +144,19 @@ function template(t) {
 }
 
 export function hearItOfflineDraft(t) {
-  const starter = STARTERS.find((s) => s.match.some((w) => t.includes(w)));
-  return structuredClone(starter ? starter.body : template(t));
+  const words = t.toLowerCase().split(/[^a-z]+/);
+  const starter = STARTERS.find((s) => s.match.some((w) => words.some((x) => x === w || x === `${w}s`)));
+  if (!starter) return template(t);
+  const body = structuredClone(starter.body);
+  // "rain" lands on the storm starter: make its Rain pad the real rain recording.
+  const voice = findVoice(t);
+  const call = VOICES[voice]?.call;
+  const pad = body.controls.buttons.findIndex((b) => b.label === call);
+  if (voice && voice !== body.content.voice && pad >= 0) {
+    body.controls.buttons.forEach((b) => { if (b.does === "voice") b.does = "drum"; });
+    body.controls.buttons[pad] = { ...body.controls.buttons[pad], does: "voice", value: 0 };
+    body.content.voice = voice;
+  }
+  if (findArt(t)) body.content.art = t; // a whale picture for "whales", not the ocean's
+  return body;
 }
