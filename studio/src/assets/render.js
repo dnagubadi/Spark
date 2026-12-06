@@ -379,6 +379,50 @@ function drawBackParts(ctx, g) {
         }
         break;
       }
+      case "sail": {
+        const { B, u, f } = topSide(g, at);
+        const h = Math.max(L * 0.7, W * 1.1);
+        ctx.strokeStyle = INK; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(...B); ctx.lineTo(...add(B, u, h)); ctx.stroke();
+        ctx.fillStyle = "#FFF6E9"; ctx.strokeStyle = EDGE; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(...add(B, u, h * 0.95)); ctx.quadraticCurveTo(...add(add(B, u, h * 0.5), f, h * 0.45), ...add(add(B, u, h * 0.1), f, h * 0.5));
+        ctx.lineTo(...add(B, u, h * 0.1)); ctx.closePath(); ctx.fill(); ctx.stroke();
+        break;
+      }
+      case "chimney": {
+        const { B, u, f } = topSide(g, at);
+        const w = Math.max(14, W * 0.16), h = Math.max(22, W * 0.32);
+        ctx.fillStyle = g.accent; ctx.strokeStyle = EDGE; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(...add(B, f, -w / 2)); ctx.lineTo(...add(add(B, f, -w / 2), u, h)); ctx.lineTo(...add(add(B, f, w / 2), u, h)); ctx.lineTo(...add(B, f, w / 2));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(244,247,251,0.85)";
+        for (let i = 0; i < 3; i++) {
+          const k = ((time / 900 + i / 3) % 1);
+          const P = add(add(B, u, h + 8 + k * 40), f, Math.sin(k * 6 + i) * 6);
+          ctx.beginPath(); ctx.arc(P[0], P[1], 5 + k * 9, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+      case "beams": {
+        ctx.strokeStyle = g.accent; ctx.lineWidth = 6;
+        if (lying) {
+          const depth = Math.max(26, W * 0.6), n = 4;
+          for (let i = 0; i <= n; i++) {
+            const t = 0.1 + (0.8 * i) / n;
+            ctx.beginPath(); ctx.moveTo(r(t) * 0.8, -t * L); ctx.lineTo(r(t) * 0.8 + depth, -t * L); ctx.stroke();
+            if (i < n) {
+              const t2 = 0.1 + (0.8 * (i + 1)) / n;
+              ctx.beginPath(); ctx.moveTo(r(t) * 0.8, -t * L); ctx.lineTo(r(t2) * 0.8 + depth, -t2 * L); ctx.stroke();
+            }
+          }
+        } else {
+          const r0 = r(0), h = Math.max(24, L * 0.25);
+          for (const dx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(dx * r0 * 0.8, 0); ctx.lineTo(dx * r0 * 1.1, h); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(-r0 * 0.8, 0); ctx.lineTo(r0 * 1.1, h); ctx.moveTo(r0 * 0.8, 0); ctx.lineTo(-r0 * 1.1, h); ctx.stroke();
+        }
+        break;
+      }
       case "flame": {
         const top = at >= 0.5;
         const B = top ? [0, -L - g.cap1 * 0.5] : [0, g.cap0 * 0.5];
@@ -434,6 +478,55 @@ function drawFrontParts(ctx, g) {
         }
         drawTopThing(ctx, part.kind, g, yRim, topY, topR, time);
         ctx.restore();
+        break;
+      }
+      case "propeller": {
+        const P = lying ? (at >= 0.5 ? [0, -L - g.cap1 - 4] : [0, g.cap0 + 4]) : (at >= 0.5 ? [0, -L - g.cap1 - 4] : [0, g.cap0 + 4]);
+        const len = Math.max(22, W * 0.45), a = time / 60;
+        ctx.fillStyle = mixHex(g.accent, "#FFFFFF", 0.3); ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        for (const k of [0, Math.PI]) {
+          ctx.save(); ctx.translate(...P); ctx.rotate(lying ? 0 : Math.PI / 2);
+          ctx.beginPath(); ctx.ellipse(len * 0.5 * Math.cos(a + k), 0, len * 0.5 * Math.abs(Math.cos(a + k)) + 3, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(P[0], P[1], 6, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case "brakes": {
+        ctx.fillStyle = "#E4572E"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        const spots = lying ? [at - 0.25, at + 0.25].map((t) => Math.min(0.9, Math.max(0.1, t))).map((t) => [r(t) * 0.95, -t * L]) : [-1, 1].map((d) => [d * r(0) * 0.6, 2]);
+        for (const [x, y] of spots) roundRect(ctx, x - 8, y - 6, 16, 12, 3);
+        break;
+      }
+      case "light": {
+        const P = lying ? [-r(at) * 0.1, -at * L - (at > 0.9 ? g.cap1 * 0.6 : 0)] : [0, -at * L];
+        const glow = 0.6 + 0.4 * Math.sin(time / 300);
+        ctx.fillStyle = `rgba(255,210,63,${0.25 * glow})`;
+        ctx.beginPath(); ctx.arc(P[0], P[1], Math.max(22, W * 0.3), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFD23F"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(P[0], P[1], Math.max(9, W * 0.1), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        break;
+      }
+      case "shield": {
+        ctx.strokeStyle = g.accent; ctx.lineWidth = Math.max(8, W * 0.1); ctx.lineCap = "round";
+        ctx.beginPath();
+        if (lying) {
+          for (let i = 0; i <= 12; i++) {
+            const t = Math.min(0.95, Math.max(0.05, at - 0.3 + (0.6 * i) / 12));
+            const x = -r(t) * 0.92, y = -t * L;
+            if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          }
+        } else {
+          const t0 = Math.max(0.3, at - 0.25);
+          for (let i = 0; i <= 16; i++) {
+            const t = t0 + ((1 - t0) * i) / 16;
+            const x = -r(t) * 0.92, y = -t * L;
+            if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          }
+          ctx.lineTo(0, -L - g.cap1 * 0.9);
+          for (let i = 16; i >= 0; i--) { const t = t0 + ((1 - t0) * i) / 16; ctx.lineTo(r(t) * 0.92, -t * L); }
+        }
+        ctx.stroke();
         break;
       }
       case "fins-side": {
