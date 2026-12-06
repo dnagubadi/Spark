@@ -19,16 +19,16 @@
   --blue-400: #0096c7;
   --blue-500: #0077b6;
   --blue-600: #023e8a;
-  --blue-700: #03045e;
+  --blue-700: #1b2a4a;   /* navy: the Studio's text and main-button color */
 
   /* ---- Supporting colors ---- */
-  --cream: #fff8ef;       /* page background, warm paper */
+  --cream: #fff6ea;       /* page background, same as the Studio */
   --white: #ffffff;
-  --peach: #ffe8d6;       /* soft orange tint for surfaces */
-  --sky: #e3f6fb;         /* soft blue tint for surfaces */
-  --sun: #ffd166;         /* highlight yellow, badges */
-  --slate: #4a5577;       /* muted text */
-  --ember: #a83800;       /* dark orange, safe for text */
+  --peach: #ffe9da;       /* soft orange tint for surfaces (Studio stage) */
+  --sky: #d6ebff;         /* soft blue tint for surfaces (Studio "AI made this") */
+  --sun: #ffd23f;         /* the spark, focus ring, highlights */
+  --slate: #33415c;       /* ink: muted text, same as the Studio */
+  --ember: #a33a12;       /* dark orange, safe for text */
   --mist: #c8d0e0;        /* light text on navy */
 
   /* ---- Semantic colors ---- */
@@ -47,9 +47,9 @@
   --color-link-hover: var(--ember);           /* 6.17:1 on cream, 5.5:1 on peach */
   --color-link-inverse: var(--orange-300);    /* 8.57:1 on navy */
 
-  --color-primary: var(--orange-600);         /* primary button fill */
-  --color-primary-hover: var(--orange-300);
-  --color-on-primary: var(--blue-700);        /* 6.29:1 on orange-600, 8.57:1 on orange-300 */
+  --color-primary: var(--blue-700);           /* primary button fill: navy, like the Studio. Orange never sits behind text */
+  --color-primary-hover: #2a3d66;
+  --color-on-primary: var(--cream);           /* 13.9:1 on navy */
 
   --color-secondary: var(--blue-600);         /* secondary button outline + text, 9.68:1 on cream */
   --color-secondary-hover-bg: var(--sky);
@@ -57,7 +57,7 @@
   --color-accent-warm: var(--orange-700);     /* decorative only: 3.06:1 on cream, fails for text */
   --color-accent-cool: var(--blue-300);       /* decorative only on light; 7.2:1 as text on navy */
 
-  --color-border: #e8dccb;                    /* decorative dividers */
+  --color-border: #f0dccb;                    /* decorative dividers */
   --color-border-strong: var(--slate);        /* inputs, cards that must be seen: 6.97:1 */
 
   --color-focus: var(--blue-500);             /* focus ring on light: 4.62:1 on cream */
@@ -79,19 +79,19 @@
   --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Fluid type scale (major third), 320px to 1280px viewport.
-     Body starts at 18px: comfortable for young readers. */
-  --text-sm: clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);       /* 15-16px  captions, tags */
-  --text-base: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);    /* 18-20px  body */
-  --text-lg: clamp(1.25rem, 1.18rem + 0.35vw, 1.5rem);       /* 20-24px  lead paragraphs */
-  --text-xl: clamp(1.5rem, 1.35rem + 0.7vw, 2rem);           /* 24-32px  h3 */
-  --text-2xl: clamp(1.875rem, 1.6rem + 1.3vw, 2.75rem);      /* 30-44px  h2 */
-  --text-3xl: clamp(2.5rem, 1.9rem + 3vw, 4.5rem);           /* 40-72px  h1 */
+  /* Type scale: the same four sizes as Spark Studio (studio/src/styles/tokens.css).
+     Title, heading, body, small. The other names point at one of the four. */
+  --text-sm: 1.125rem;                        /* 18px  small: labels, captions, tags (the floor) */
+  --text-base: 1.25rem;                       /* 20px  body, buttons, inputs */
+  --text-xl: 1.875rem;                        /* 30px  heading: sections, cards */
+  --text-3xl: clamp(2.75rem, 4.5vw, 4rem);    /* 44-64px  page title, one per page */
+  --text-lg: var(--text-base);                /* lead paragraphs use body size */
+  --text-2xl: var(--text-xl);                 /* h2 uses heading size */
 
   --weight-regular: 400;
-  --weight-bold: 700;
-  --weight-display: 700;
-  --weight-heavy: 800;
+  --weight-bold: 700;                         /* plain bold words in body text and labels */
+  --weight-display: 600;                      /* every heading except the page title */
+  --weight-heavy: 800;                        /* the page title and the wordmark only */
 
   --leading-tight: 1.1;
   --leading-snug: 1.3;

@@ -78,7 +78,7 @@
 
 @media (min-width: 48rem) {
   .type-row { flex-direction: row; align-items: baseline; gap: var(--space-6); }
-  .type-row__label { flex: 0 0 10rem; }
+  .type-row__label { flex: 0 0 14rem; }
 }
 
 /* ---- Demo panels ---- */
