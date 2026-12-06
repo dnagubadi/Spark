@@ -5,6 +5,7 @@ import { askForJSON, checkStation, json, readBody, SparkAIError } from "../../se
 import { CHANGE_IT_SCHEMA, changeItPrompt } from "../../shared/prompts.js";
 import { HEAR_IT_SCHEMA, hearItPrompt } from "../../shared/hear-it/prompts.js";
 import { BUILD_IT_SCHEMA, buildItPrompt } from "../../shared/build-it/prompts.js";
+import { EXPLORE_IT_SCHEMA, exploreItPrompt } from "../../shared/explore-it/prompts.js";
 import { cleanTopic, looksUnsafe } from "../../shared/rank.js";
 import { normalizeBody } from "../../shared/spark-format.js";
 
@@ -12,6 +13,7 @@ const DRAFTERS = {
   "change-it": { prompt: changeItPrompt, schema: CHANGE_IT_SCHEMA },
   "hear-it": { prompt: hearItPrompt, schema: HEAR_IT_SCHEMA },
   "build-it": { prompt: buildItPrompt, schema: BUILD_IT_SCHEMA },
+  "explore-it": { prompt: exploreItPrompt, schema: EXPLORE_IT_SCHEMA },
 };
 
 export async function onRequestPost({ request, env }) {

@@ -835,3 +835,61 @@ html[data-big="true"] .plug-btn { white-space: normal; line-height: 1.1; padding
   .build-row { grid-template-columns: 1fr; }
   .tool-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* ---- Explore It: a big map with a field journal down the side ---- */
+.explore-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--sp-4); align-items: start;
+  padding: var(--sp-4) var(--gutter) 0;
+}
+.explore-stage { min-height: 0; justify-content: flex-start; padding: var(--sp-3); gap: var(--sp-3); }
+.explore-stage .caption { max-width: none; width: 100%; }
+.explore-box {
+  position: relative; width: 100%; aspect-ratio: 64 / 40; max-height: 54vh;
+  display: grid; place-items: center; border-radius: var(--radius-lg); overflow: hidden; background: var(--navy);
+}
+.explore-box--walk { aspect-ratio: 960 / 560; touch-action: none; }
+.explore-map { max-width: 100%; max-height: 100%; image-rendering: pixelated; display: block; }
+.explore-game { position: absolute; inset: 0; }
+.explore-game canvas { display: block; }
+.explore-mini {
+  position: absolute; right: var(--sp-2); bottom: var(--sp-2); width: 9.5rem; height: auto;
+  border: 3px solid var(--cream); border-radius: var(--radius-sm); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); pointer-events: none;
+}
+.journal { display: flex; flex-direction: column; gap: var(--sp-3); }
+.journal .eyebrow { margin: 0; }
+.journal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.journal-item, .clue {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 3.5rem; padding: var(--sp-1) var(--sp-3);
+  border: 3px solid var(--navy); border-radius: var(--radius-md); background: var(--white);
+  font: inherit; font-size: var(--fs-body); color: var(--navy); text-align: left;
+}
+.journal-item { cursor: pointer; }
+.journal-item:hover { background: var(--sky); }
+.journal-num { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: var(--cream); font-size: var(--fs-small); flex: none; }
+.journal-name { flex: 1; line-height: 1.25; }
+.journal-stamp canvas { width: 2.5rem; height: 2.5rem; display: block; }
+.journal-status, .feature-count { font-size: var(--fs-small); font-weight: var(--fw-strong); white-space: nowrap; }
+.is-done > .journal-item, .clue.is-done { background: var(--peach); }
+.is-done .journal-status::before { content: ""; }
+.clue.is-current { box-shadow: 0 0 0 4px var(--sun, #FFD23F); }
+.warmth { margin: 0; font-weight: var(--fw-strong); font-size: var(--fs-h3); color: var(--navy); min-height: 1.5em; }
+.postcard {
+  position: absolute; inset: var(--sp-3); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-3); background: var(--cream); border: 4px solid var(--navy); border-radius: var(--radius-lg); overflow: auto; color: var(--navy);
+}
+.postcard-title { margin: 0; font-family: var(--font-head, inherit); }
+.postcard-map { max-width: 100%; max-height: 45%; border: 3px solid var(--navy); border-radius: var(--radius-sm); }
+.postcard-stamps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; }
+.postcard-stamps li { display: flex; align-items: center; gap: var(--sp-1); }
+.postcard-stamps canvas { width: 2.5rem; height: 2.5rem; }
+.postcard--unfold .postcard-map { filter: sepia(0.55); animation: map-unfold 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: left center; }
+@keyframes map-unfold { from { transform: perspective(800px) rotateY(-80deg) scaleX(0.2); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .postcard--unfold .postcard-map { animation: none; } }
+@media (max-width: 900px) {
+  .explore-row { grid-template-columns: 1fr; }
+  .journal-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.board-explore .goal-list { margin-bottom: var(--sp-2); }
+.board-explore .goal-list .journal-name { font-size: 1rem; line-height: 1.35; }
+.postcard-learned { max-width: 40rem; text-align: left; }
+.postcard-learned summary { cursor: pointer; font-weight: 700; min-height: 48px; display: flex; align-items: center; }
+.postcard-learned ul { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--sp-1); }

@@ -21,6 +21,7 @@ import { ctaButton } from "../ui/cta.js";
 import { journeySwitch } from "../ui/journey-switch.js";
 import { hearItRemixScreen } from "../journeys/hear-it/remix.js";
 import { buildItRemixScreen } from "../journeys/build-it/remix.js";
+import { exploreItRemixScreen } from "../journeys/explore-it/remix.js";
 
 const say = (key) => key.replace(/-/g, " ");
 const get = (obj, path) => path.reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -34,6 +35,7 @@ export function remixScreen({ id }) {
   if (!original) return go("/ask");
   if (original.journey === "hear-it") return hearItRemixScreen(original);
   if (original.journey === "build-it") return buildItRemixScreen(original);
+  if (original.journey === "explore-it") return exploreItRemixScreen(original);
   if (original.journey !== "change-it") return go(`/play/${id}`);
 
   let spark = structuredClone(original);

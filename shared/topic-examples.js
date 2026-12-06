@@ -37,6 +37,7 @@ export const TOPIC_EXAMPLES = [
   { topic: "the arctic", journey: "explore-it" },
   { topic: "mars", journey: "explore-it" },
   { topic: "a castle", journey: "explore-it" },
+  { topic: "a coral reef", journey: "explore-it" },
   // build-it: how things work (machines and structures built part by part)
   { topic: "rollercoasters", journey: "build-it" },
   { topic: "bridges", journey: "build-it" },
