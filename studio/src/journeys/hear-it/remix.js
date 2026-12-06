@@ -10,6 +10,7 @@ import { saveAndShow } from "../../screens/play.js";
 import { studioShell } from "../../ui/shell.js";
 import { ctaButton } from "../../ui/cta.js";
 import { journeySwitch } from "../../ui/journey-switch.js";
+import { VOICES, VOICE_IDS } from "../../../../shared/hear-it/voices.js";
 import { PAD_COLORS, PAD_GLYPHS } from "./scene.js";
 
 const say = (key) => key.replace(/-/g, " ");
@@ -97,8 +98,17 @@ export function hearItRemixScreen(original) {
   if (!tempos.includes(spark.content.tempo)) tempos.push(spark.content.tempo);
   tempos.sort((a, b) => a - b);
 
+  // The topic sound and picture. A new voice can move pads around, so redraw the screen.
+  const voiceField = selectField(["content", "voice"], [...VOICE_IDS, "none"], "Topic sound", (v) => (v === "none" ? "none" : VOICES[v].says));
+  voiceField.addEventListener("change", () => go("/remix/working"));
+  const artField = textField(["content", "art"], "Topic picture", 40);
+  artField.value = say(String(spark.content.art || ""));
+  artField.addEventListener("change", () => go("/remix/working"));
+
   const songPanel = h("section", { class: "card" }, h("h2", { class: "card__title" }, "The song"),
     h("div", { class: "look-grid" },
+      h("div", { class: "field" }, h("span", { class: "label" }, "Topic sound (the voice pad)"), voiceField),
+      h("div", { class: "field" }, h("span", { class: "label" }, "Topic picture (type a word)"), artField),
       h("div", { class: "field" }, h("span", { class: "label" }, "Speed (beats a minute)"), selectField(["content", "tempo"], tempos, "Speed", String)),
       h("div", { class: "field" }, h("span", { class: "label" }, "Mood (scale)"), selectField(["content", "scale"], Object.keys(SCALES), "Mood", (k) => `${k}: ${SCALES[k].says}`)),
       h("div", { class: "field" }, h("span", { class: "label" }, "Picture of the sound"), selectField(["content", "visual"], Object.keys(VISUALS), "Picture")),

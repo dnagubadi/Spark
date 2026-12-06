@@ -495,6 +495,12 @@ img, svg, canvas { display: block; }
   box-shadow: inset 0 -10px 0 var(--pad);
 }
 .sound-pad__glyph { color: var(--pad); font-size: var(--fs-h3); }
+.sound-pad__art { width: 3.5rem; height: 3.5rem; flex: none; }
+/* The topic picture in Stack it: hops when its own sound plays. */
+.stack-art { position: absolute; left: var(--sp-4); top: var(--sp-2); width: 3.25rem; height: 3.25rem; z-index: 2; pointer-events: none; }
+.stack-art.is-hop { animation: art-hop 220ms ease-out; }
+@keyframes art-hop { 40% { transform: translateY(-10px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .stack-art.is-hop { animation: none; } }
 .sound-pad.is-hit { transform: scale(0.96); }
 /* The grid: pad color + a glyph in each cell (never color alone). */
 .stage--grid { justify-content: center; gap: var(--sp-4); background: var(--white); }

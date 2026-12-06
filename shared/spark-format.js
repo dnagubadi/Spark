@@ -53,10 +53,10 @@ export function canPlay(journey) {
   return journey in JOURNEY_CODE;
 }
 
-export function normalizeBody(journey, body) {
+export function normalizeBody(journey, body, topic = "") {
   const code = JOURNEY_CODE[journey];
   if (!code) throw new Error(`No coded framework for journey "${journey}" yet`);
-  return code.body(body);
+  return code.body(body, topic);
 }
 
 // Steps 2 and 3 for a Spark (needs the Spark: steps use its knobs and words).
@@ -75,7 +75,7 @@ function newId() {
 
 // Wrap a drafted body into a full Spark.
 export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
-  const clean = normalizeBody(journey, body);
+  const clean = normalizeBody(journey, body, topic);
   const now = new Date().toISOString();
   return {
     format: FORMAT,
@@ -98,8 +98,8 @@ export function createSpark({ topic, journey, body, source = "ai", bestFit }) {
 // Re-check a whole Spark (after a remix, or loading one from a link).
 export function normalizeSpark(spark) {
   if (!spark || spark.format !== FORMAT) throw new Error("That isn't a Spark file");
-  const clean = normalizeBody(spark.journey, spark);
-  const draft = spark.draft ? normalizeBody(spark.journey, spark.draft) : structuredClone(clean);
+  const clean = normalizeBody(spark.journey, spark, spark.topic);
+  const draft = spark.draft ? normalizeBody(spark.journey, spark.draft, spark.topic) : structuredClone(clean);
   const out = {
     ...spark,
     title: clean.title,

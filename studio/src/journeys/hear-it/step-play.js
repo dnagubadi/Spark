@@ -4,12 +4,13 @@
 import { h } from "../../lib/dom.js";
 import { controlStrip } from "../../ui/controls.js";
 import { STAGES } from "../../../../shared/hear-it/menu.js";
-import { createWaveScene, PAD_COLORS, PAD_GLYPHS } from "./scene.js";
+import { createWaveScene, topicArt, PAD_COLORS, PAD_GLYPHS } from "./scene.js";
 import { pedalRow, soundGate, knobSentence } from "./parts.js";
 
 export function stepPlay(ctx, audio) {
   const { spark } = ctx;
   const { content, controls } = spark;
+  const art = topicArt(spark);
   const played = new Set();
   let turned = false;
   let color = PAD_COLORS[0];
@@ -50,7 +51,9 @@ export function stepPlay(ctx, audio) {
 
   const padBtns = controls.buttons.map((b, i) =>
     h("button", { type: "button", class: "sound-pad", style: { "--pad": PAD_COLORS[i] }, onclick: () => pad(i) },
-      h("span", { class: "sound-pad__glyph", "aria-hidden": "true" }, PAD_GLYPHS[i]),
+      b.does === "voice" && art.art
+        ? h("img", { class: "sound-pad__art", src: art.art, alt: "" })
+        : h("span", { class: "sound-pad__glyph", "aria-hidden": "true" }, PAD_GLYPHS[i]),
       h("span", {}, b.label),
     ),
   );
@@ -89,6 +92,9 @@ export function stepPlay(ctx, audio) {
 
   const state = () => ({
     stageColor: STAGES[content.stage],
+    ...art,
+    level: audio.sound?.level() ?? 0,
+    hits: audio.sound?.hits,
     visual: content.visual,
     wave: audio.sound?.waveform(),
     color,

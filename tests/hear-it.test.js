@@ -103,3 +103,55 @@ test("Hear It schemas only offer menu values and use known keywords", () => {
   const sample = offlineDraft("hear-it", "drums");
   assert.deepEqual(checkJSON(sample, HEAR_IT_SCHEMA), []);
 });
+
+// ---------- Topic sounds and pictures ----------
+import { existsSync } from "node:fs";
+import { VOICES, VOICE_IDS, voiceUrl, findVoice } from "../shared/hear-it/voices.js";
+import { ART_IDS, artUrl, findArt } from "../shared/topic-art.js";
+import { hearItOfflineDraft } from "../shared/hear-it/offline.js";
+
+test("every recorded voice and topic picture has its file", () => {
+  for (const id of VOICE_IDS) {
+    if (VOICES[id].synth) continue;
+    assert.ok(existsSync(`studio/public${voiceUrl(id)}`), id);
+    assert.match(VOICES[id].from, /^https:\/\/www\.freesound\.org\//);
+  }
+  for (const id of ART_IDS) assert.ok(existsSync(`studio/public${artUrl(id)}`), id);
+});
+
+test("topics find a sound and a picture about them", () => {
+  const cases = { dogs: ["dog", "dog"], volcanoes: ["rumble", "volcano"], "a thunderstorm": ["thunder", null], dinosaurs: ["roar", "t-rex"], space: ["zap", "ringed-planet"], trains: ["train", "train"] };
+  for (const [topic, [voice, art]] of Object.entries(cases)) {
+    assert.equal(findVoice(topic), voice, topic);
+    if (art) assert.equal(findArt(topic), art, topic);
+  }
+  assert.equal(findVoice("pizza"), null);
+});
+
+test("a Hear It Spark always has its topic sound on a pad", () => {
+  const sp = createSpark({ topic: "my dog", journey: "hear-it", body: { content: { thing: "dog" }, controls: { buttons: [{ label: "Boom", does: "drum", value: 0 }] } } });
+  assert.equal(sp.content.voice, "dog");
+  assert.equal(sp.content.art, "dog");
+  assert.equal(sp.controls.buttons[0].does, "voice");
+  assert.equal(sp.controls.buttons[0].label, "Bark");
+  // An off-menu voice is re-picked from the words; "none" takes voice pads away.
+  const odd = createSpark({ topic: "lions", journey: "hear-it", body: { content: { thing: "lion", voice: "kazoo" } } });
+  assert.equal(odd.content.voice, "roar");
+  const none = createSpark({ topic: "pizza", journey: "hear-it", body: { content: { voice: "none" }, controls: { buttons: [{ label: "X", does: "voice", value: 0 }] } } });
+  assert.ok(none.controls.buttons.every((b) => b.does !== "voice"));
+  // Round trip keeps the same picture and voice.
+  assert.deepEqual(normalizeSpark(odd).content, odd.content);
+});
+
+test("offline Hear It drafts use the topic's sound", () => {
+  for (const t of ["dogs", "volcano", "birds", "storm", "ocean"]) {
+    const sp = createSpark({ topic: t, journey: "hear-it", body: hearItOfflineDraft(t) });
+    assert.notEqual(sp.content.voice, "none", t);
+    assert.ok(sp.controls.buttons.some((b) => b.does === "voice"), t);
+    assert.ok(sp.content.art, t);
+  }
+});
+
+test("the AI schema offers every voice", () => {
+  assert.deepEqual(HEAR_IT_SCHEMA.properties.content.properties.voice.enum, [...VOICE_IDS, "none"]);
+});
