@@ -50,10 +50,10 @@ export const JOURNEYS = [
     name: "Build It",
     verb: "Build a machine and watch the physics play out",
     engine: "Matter.js",
-    purpose: "forces and machines: gravity, bounce, friction, build and test",
-    steps: ["Tune it", "Build it", "Run it"],
+    purpose: "how things work: build the real thing part by part, then test what each part does",
+    steps: ["Meet the parts", "Build it", "Test it"],
     icon: "gear",
-    built: false,
+    built: true,
   },
 ];
 

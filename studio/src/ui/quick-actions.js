@@ -40,7 +40,7 @@ export function buildActions(ctx, run) {
     { group: "Actions", label: "New Spark", icon: "spark", keywords: "start ask", run: () => run.go("/ask") },
     ctx.topic && { group: "Actions", label: "Try another topic", icon: "refresh", run: run.tryAnother },
     w && { group: "Actions", label: "Save this Spark", icon: "share", keywords: "keep", run: run.save },
-    w && ["change-it", "hear-it", "explore-it"].includes(w.journey) && { group: "Actions", label: "Remix this Spark", icon: "pencil", keywords: "edit change", run: () => run.go(`/remix/${wid}`) },
+    w && ["change-it", "hear-it", "build-it", "explore-it"].includes(w.journey) && { group: "Actions", label: "Remix this Spark", icon: "pencil", keywords: "edit change", run: () => run.go(`/remix/${wid}`) },
     w && { group: "Actions", label: "Play this Spark", icon: "play", run: () => run.go(`/play/${wid}`) },
     w && { group: "Actions", label: "Take it home", icon: "share", keywords: "share qr code", run: run.takeHome },
     { group: "Actions", label: "All done, next explorer", icon: "refresh", keywords: "reset finish", run: run.nextExplorer },
