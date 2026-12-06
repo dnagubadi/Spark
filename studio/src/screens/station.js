@@ -1,5 +1,5 @@
-// #/station  Station setup, for grown-ups. Reached from the rail's Station
-// group (small and muted) and from Quick Actions.
+// #/station  Station setup, for grown-ups. Reached from the Menu's Grown-ups
+// group and from Quick Actions.
 // Type the station code once on the expo laptop. It's saved in this browser, and
 // the studio sends it with every AI request. Without it, the live site still
 // works, in offline mode.
@@ -11,9 +11,9 @@ import { getHealth, getStationCode, resetHealth, setStationCode } from "../lib/a
 // Turn the server's health answer into one plain sentence.
 function describe(health) {
   if (health.ai) return { text: "AI drafting is on", ok: true };
-  if (health.locked) return { text: "Still offline: check the code", ok: false };
+  if (health.locked) return { text: "Still offline. Check the code.", ok: false };
   // Code accepted (or none needed), but the server itself has no API key.
-  return { text: "Code accepted, but AI is off: this server has no API key", ok: false };
+  return { text: "Code accepted, but this server has no API key.", ok: false };
 }
 
 export function stationScreen() {
@@ -48,7 +48,9 @@ export function stationScreen() {
     refresh();
   };
 
-  refresh();
+  // No status until a check has run: nothing looks wrong before anyone types.
+  // With a code already saved, check it once so a grown-up sees where things stand.
+  if (getStationCode()) refresh();
 
   return studioShell({
     actions: [h("a", { class: "btn", href: "#/ask" }, "Back to Ask")],
@@ -56,7 +58,7 @@ export function stationScreen() {
     main: h("div", { class: "card message-card" },
       h("div", { html: navIcon("gear", 72) }),
       h("h1", {}, "Station setup"),
-      h("p", { class: "lead" }, "Type the station code once on this computer. AI drafting only works on a station that has it."),
+      h("p", { class: "lead" }, "Type the station code once to turn on AI drafting here."),
       h("form", { class: "station-form", onsubmit: save },
         h("div", { class: "field" },
           h("label", { for: "station-code" }, "Station code"),

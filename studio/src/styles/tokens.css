@@ -47,27 +47,50 @@
   --sp-7: 3rem;
   --sp-8: 4rem;
 
-  /* ---- Frosted glass over the desert wallpaper ---- */
-  --sand-1: #f6d7b8;                      /* shows while the wallpaper loads */
-  --glass:        rgb(255 246 234 / 0.72); /* cream at 72%: cards */
-  --glass-strong: rgb(255 246 234 / 0.86); /* rail, top bar, Quick Actions */
-  --sky-glass:    rgb(214 235 255 / 0.78); /* cards about things the AI made */
-  --glass-blur:   blur(18px) saturate(1.3);
-  --glass-edge:   rgb(255 255 255 / 0.65); /* a 1px light edge reads as glass */
-  --cream-solid:  #fff6ea;
+  --sun: #fff0b3;    /* soft yellow fill: the control a beat is about */
+
+  /* ---- Frosted glass: ONE recipe. Cream at 86% keeps navy text above 11:1
+     even over the strongest background shape. ---- */
+  --glass:      rgb(255 246 234 / 0.86);
+  --glass-ai:   rgb(214 235 255 / 0.9);   /* sky: things the AI wrote */
+  --glass-blur: blur(18px) saturate(1.3);
+  --glass-edge: rgb(255 255 255 / 0.65);  /* a 1px light edge: a card you read */
+  --cream-solid: #fff6ea;
+  /* A navy outline means "you can press this". Dashed is only for empty
+     states and "match this" outlines on a stage. */
+  --outline: 2px solid var(--navy);
+  --outline-dashed: 2px dashed var(--ink);
+
+  /* ---- Background shapes (app.css body::before) ---- */
+  --bg-orange: rgb(255 122 26 / 0.35);
+  --bg-blue:   rgb(47 111 237 / 0.3);
+  --bg-yellow: rgb(255 210 63 / 0.3);
 
   /* ---- Elevation ---- */
-  --elev-1: 0 1px 2px rgb(27 42 74 / 0.06), 0 8px 24px rgb(27 42 74 / 0.08);
-  --elev-2: 0 2px 4px rgb(27 42 74 / 0.08), 0 16px 40px rgb(27 42 74 / 0.12);
+  --elev: 0 1px 2px rgb(27 42 74 / 0.06), 0 8px 24px rgb(27 42 74 / 0.08);
+  --elev-pop: 0 2px 4px rgb(27 42 74 / 0.08), 0 16px 40px rgb(27 42 74 / 0.12); /* menu, dialogs */
 
-  --radius-sm: 0.75rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.375rem;
-  --radius-xl: 1.75rem;
+  --radius-card: 1.5rem;
+  --radius-control: 1rem;
   --pill: 999px;
+
+  /* Legacy names, still used by journey styles that haven't been re-cut yet
+     (docs/redesign/opus-tasks.md). New code uses the names above. */
+  --glass-strong: var(--glass);
+  --sky-glass: var(--glass-ai);
+  --elev-1: var(--elev);
+  --elev-2: var(--elev-pop);
+  --radius-sm: 0.75rem;
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+  --sand-1: var(--cream);
 
   --tap: 3rem;          /* 48px minimum */
   --tap-lg: 3.5rem;     /* 56px standard */
+  --tap-kid: 4.5rem;    /* 72px: the main button on a screen */
+  --bar: 3.5rem;        /* top bar height */
+  --strip-h: 8.25rem;   /* controller strip card height */
   --gutter: clamp(1rem, 3.3vw, 3rem);
 
   --press: 0 3px 0 #d9c9b8;
@@ -78,7 +101,11 @@
 /* No backdrop-filter (some older browsers): glass turns into solid cream, so
    text stays fully readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --glass: #fff6ea; --glass-strong: #fff6ea; --sky-glass: #d6ebff; }
+  :root { --glass: #fff6ea; --glass-ai: #d6ebff; }
+}
+/* People who ask for less transparency get solid cards too. */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #fff6ea; --glass-ai: #d6ebff; --glass-blur: none; }
 }
 
 /* "Bigger text" toggle: everything is in rem, so this scales the whole studio. */

@@ -34,15 +34,31 @@ function append(el, children) {
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+// One polite live region for the whole studio (index.html, outside #app, which
+// stays aria-live="off"). Toasts and status lines say their text through it.
+export function announce(message) {
+  const region = document.getElementById("status");
+  if (!region) return;
+  region.textContent = "";
+  // A fresh text node a moment later, so the same message twice is read twice.
+  setTimeout(() => (region.textContent = message), 50);
+}
+
 let toastTimer;
 export function toast(message) {
   let t = document.querySelector(".toast");
   if (!t) {
-    t = h("div", { class: "toast", role: "status" });
+    t = h("div", { class: "toast", "aria-hidden": "true" });
     document.body.append(t);
   }
   t.textContent = message;
   t.hidden = false;
+  announce(message);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 3500);
+}
+
+// Should things move? Canvases, reveals and bounces must ask before animating.
+export function motionOK() {
+  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }

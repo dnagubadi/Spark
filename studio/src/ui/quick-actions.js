@@ -22,7 +22,6 @@ import { JOURNEYS, journeyById } from "../../../shared/journeys.js";
 import { cleanTopic } from "../../../shared/rank.js";
 import { journeyIcon, navIcon } from "./icons.js";
 import { isBigger, toggleBigger } from "./header.js";
-import { topbarSlots } from "./topbar.js";
 
 // A share code looks like COMET-CLAY-42.
 export const CODE_RE = /^[A-Z]+-[A-Z]+-\d+$/i;
@@ -107,7 +106,7 @@ function sparkItNow(topic) {
   const t = cleanTopic(topic);
   if (!t) return go("/ask");
   session.topic = t;
-  go("/sorting");
+  go("/build");
 }
 
 function currentActions() {
@@ -116,7 +115,7 @@ function currentActions() {
     topic: session.topic,
     working: w ? { id: w.id, journey: w.journey, saved: Boolean(getSpark(w.id)) } : null,
     ideas: CONFIG.ideas,
-    journeys: JOURNEYS,
+    journeys: JOURNEYS.filter((j) => j.built), // single source of truth: `built` in shared/journeys.js
     sparks: listSparks().map((s) => {
       const j = journeyById(s.journey);
       return { id: s.id, title: s.title, journey: s.journey, journeyName: j?.name, hint: j?.name };
@@ -295,7 +294,6 @@ function isTyping(el) {
 // ⌘K / Ctrl+K anywhere, or "/" when you're not typing. Never on a Spark-Plug control.
 export function startQuickActions() {
   if (CONFIG.quickActions === false) return;
-  topbarSlots.jump = jumpButton;
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "k" && (e.metaKey || e.ctrlKey) && !e.altKey) {

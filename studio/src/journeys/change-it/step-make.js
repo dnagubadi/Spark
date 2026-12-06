@@ -1,24 +1,20 @@
-// Change It, step 1 "Make it": shape one thing with 3 knobs, style it with 4
-// buttons, turn it with the joystick. The Spark-Plug works like a keyboard of
-// dials here. Done after the first change; then Ignite goes to step 2.
-// (The Ignite reveal moved to step 3, "Show it".)
+// Change It, chapter 1 "Make it": shape one thing, one knob at a time, then pick
+// a look. This is the reference layout for every play screen:
+//
+//   stage (the topic, as big as it can be)  ·  caption  ·  controller strip
+//
+// The controller strip is the only place the controls live (no side panels),
+// and the chapter is cut into beats (shared/change-it/beats.js): one control is
+// lit, one thing changes, and the caption ends on a true fact about the topic.
+// Ignite moves to the next beat, then to chapter 2.
+// (The Ignite reveal is in chapter 3, "Show it".)
 
 import { h } from "../../lib/dom.js";
-import { controlStrip } from "../../ui/controls.js";
+import { controlStrip, knobWords } from "../../ui/controls.js";
+import { sparkPicture } from "../../ui/topic-picture.js";
 import { createScene } from "./scene.js";
 import { STAGES } from "../../../../shared/change-it/menu.js";
 import { heroOf } from "../../../../shared/assets/normalize.js";
-
-const word = (k, v) => (v < 34 ? k.low : v > 66 ? k.high : "In between");
-
-// A swatch shows what its button does: a color (the Spark's own value, passed
-// in as --swatch), a pattern (a class per pattern), or a sticker on yellow.
-const PATTERN_CLASSES = ["speckles", "stripes", "zigzag", "dots"];
-function swatchAttrs(b) {
-  if (b.does === "color") return { class: "swatch-dot", style: { "--swatch": b.value } };
-  if (b.does === "pattern") return { class: `swatch-dot swatch-dot--${PATTERN_CLASSES.includes(b.value) ? b.value : "speckles"}` };
-  return { class: "swatch-dot" };
-}
 
 export const STICKER_GLYPH = { star: "★", heart: "♥", spark: "✦", flower: "✿", bolt: "⚡" };
 
@@ -63,62 +59,27 @@ export function stepMake(ctx) {
     };
   };
 
-  // ----- left: try this + readouts -----
-  const meters = controls.knobs.map((k, i) => {
-    const value = h("span", {}, word(k, state.values[i]));
-    const bar = h("div", { style: { "--level": `${state.values[i]}%` } });
-    const row = h("div", { class: "readout" },
-      h("div", { class: "readout-top" }, h("b", {}, k.label), value),
-      h("div", { class: "meter", "aria-hidden": "true" }, bar),
-    );
-    return { row, value, bar };
-  });
-  const left = h("aside", { class: "side", "aria-label": "Shape" },
-    h("section", { class: "card" },
-      h("h2", { class: "eyebrow" }, `Your ${content.thing}`),
-      meters.map((m) => m.row),
-    ),
-  );
-
-  // ----- middle: the stage -----
-  const caption = h("p", { class: "caption", "aria-live": "polite" });
-  const setWhatChanged = (sentence) => {
-    caption.replaceChildren(h("b", {}, "What changed: "), sentence);
-  };
-  caption.replaceChildren(h("b", {}, "Try this: "), content.tryThis);
-
-  const beforeBtn = h("button", { type: "button", "aria-pressed": "false", onclick: () => setCompare(true) }, "Before");
-  const nowBtn = h("button", { type: "button", "aria-pressed": "true", onclick: () => setCompare(false) }, "Now");
+  // ----- the stage: the thing itself, as big as it can be -----
+  // "Before" shows the AI's first draft for as long as it's switched on.
+  const beforeBtn = h("button", { class: "btn stage__tool", type: "button", "aria-pressed": "false", onclick: () => setCompare(!state.before) }, "Before");
   function setCompare(before) {
     state.before = before;
     beforeBtn.setAttribute("aria-pressed", String(before));
-    nowBtn.setAttribute("aria-pressed", String(!before));
   }
-  const canvasBox = h("div", { class: "stage-canvas", role: "img", "aria-label": `Your ${content.thing}` });
+  // The canvas is a picture to a screen reader, with words that follow the knobs.
+  const canvasBox = h("div", { class: "stage-canvas", role: "img" });
+  const describe = () => canvasBox.setAttribute("aria-label",
+    `Your ${content.thing}: ${controls.knobs.map((k, i) => `${k.label} ${knobWords(k, state.values[i])}`).join(", ")}.`);
+  describe();
   const stage = h("div", { class: "stage", style: { "--stage-bg": STAGES[content.stage] } },
     canvasBox,
-    h("div", { class: "compare", role: "group", "aria-label": "Compare" }, beforeBtn, nowBtn),
-    caption,
-  );
-
-  // ----- right: button choices + the reveal -----
-  const swatches = controls.buttons.map((b, i) =>
-    h("button", { class: "swatch", type: "button", "aria-pressed": "false", onclick: () => press(i) },
-      h("span", { ...swatchAttrs(b), "aria-hidden": "true" }, b.does === "sticker" ? STICKER_GLYPH[b.value] : ""),
-      b.label,
-    ),
-  );
-  const right = h("aside", { class: "side", "aria-label": content.panelTitle },
-    h("section", { class: "card" }, h("h2", { class: "eyebrow" }, content.panelTitle), h("div", { class: "swatches" }, swatches)),
+    // The topic picture stays beside the drawn thing, so the topic is never in doubt.
+    h("div", { class: "stage__badge" }, sparkPicture(spark, { decorative: false })),
+    beforeBtn,
   );
 
   const save = () => ctx.saveMade({ values: state.values, color: state.color, pattern: state.pattern, stickers: state.stickers });
-  let changes = 0;
-  const changed = () => {
-    save();
-    changes += 1;
-    if (changes === 1) setTimeout(() => !ctx.isDone() && ctx.done(), 900);
-  };
+  const changed = () => { save(); describe(); };
 
   // ----- actions -----
   const settle = controls.knobs.map(() => ({ timer: null, from: null }));
@@ -129,13 +90,16 @@ export function stepMake(ctx) {
     const s = settle[i];
     if (s.from === null) s.from = state.values[i];
     state.values[i] = v;
-    meters[i].value.textContent = word(controls.knobs[i], v);
-    meters[i].bar.style.setProperty("--level", `${v}%`);
     if (state.revealDone) state.revealDone = null; // changed it again, reveal again
     clearTimeout(s.timer);
     s.timer = setTimeout(() => {
       const k = controls.knobs[i];
-      if (v !== s.from) setWhatChanged(v > s.from ? k.up : k.down);
+      const way = v > s.from ? "up" : "down";
+      if (v !== s.from) {
+        // The beat about this knob is done; any other time, just say what changed.
+        if (ctx.beat?.focus === `knob${i + 1}`) ctx.beatDone(way);
+        else if (!ctx.beat) ctx.caption.setResult(`${way === "up" ? k.high : k.low}!`, way === "up" ? k.up : k.down);
+      }
       s.from = null;
       changed();
     }, 280);
@@ -147,7 +111,6 @@ export function stepMake(ctx) {
         : b.does === "pattern" ? state.pattern === b.value
         : state.stickers.includes(b.value);
       strip.setPressed(i, on);
-      swatches[i].setAttribute("aria-pressed", String(on));
     });
   }
 
@@ -165,14 +128,9 @@ export function stepMake(ctx) {
     }
     state.revealDone = null;
     refreshPressed();
-    setWhatChanged(`you picked ${b.label}.`);
+    if (ctx.beat?.focus === "buttons") ctx.beatDone({ changed: `${b.label}!` });
+    else if (!ctx.beat) ctx.caption.setResult(`${b.label}!`, "");
     changed();
-  }
-
-  // Ignite: once the step is done, on to step 2.
-  function ignite() {
-    if (ctx.isDone()) return ctx.next();
-    caption.replaceChildren(h("b", {}, "First, "), "turn a knob or press a button!");
   }
 
   const strip = controlStrip({
@@ -180,7 +138,7 @@ export function stepMake(ctx) {
     buttonArt: (b) => (b.does === "color" ? b.value : b.does === "pattern" ? "#FFD9C2" : "#FFD23F"),
     onKnob: turn,
     onButton: press,
-    onIgnite: ignite,
+    onIgnite: () => ctx.ignite(), // next beat, then on to chapter 2
     onStick: (x) => {
       if (controls.joystick.does === "spin") state.spinVel = x * 0.12;
       else state.tiltTarget = x;
@@ -191,6 +149,12 @@ export function stepMake(ctx) {
   restoring = true;
   state.values.forEach((v, i) => strip.setKnob(i, v));
   restoring = false;
+
+  // Light the control this beat is about; when its result is in, Ignite says "Next".
+  ctx.onBeat(({ beat, ready }) => {
+    strip.setFocus(ready ? "ignite" : beat?.focus || null);
+    strip.setIgnite(ready ? "Next" : controls.ignite.label, ready);
+  });
 
   // ----- animation clock for spin, tilt and reveal -----
   let raf;
@@ -208,10 +172,7 @@ export function stepMake(ctx) {
   };
   raf = requestAnimationFrame(tick);
 
-  const el = h("div", { class: "step step--make" },
-    h("div", { class: "board" }, left, stage, right),
-    strip.el,
-  );
+  const el = h("div", { class: "step step--beats step--make" }, stage, ctx.caption.el, strip.el);
 
   // p5 needs the stage in the page to measure it.
   let scene = null;

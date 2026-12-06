@@ -7,8 +7,9 @@ import { nextExplorer } from "../lib/handoff.js";
 import { journeyById } from "../../../shared/journeys.js";
 import { heroOf } from "../../../shared/assets/normalize.js";
 import { studioShell } from "../ui/shell.js";
-import { railIntent } from "../ui/rail.js";
+import { menuIntent } from "../ui/menu.js";
 import { journeyIcon, plusIcon } from "../ui/icons.js";
+import { sparkPicture } from "../ui/topic-picture.js";
 import { accordion } from "../ui/accordion.js";
 import { ctaButton } from "../ui/cta.js";
 
@@ -23,7 +24,10 @@ function card(spark, selected) {
   const remixed = JSON.stringify(spark.draft?.controls) !== JSON.stringify(spark.controls) || spark.draft?.title !== spark.title;
   // The art strip: the journey's color, with a dot in the Spark's own color.
   const art = h("div", { class: `card__art card__art--${j.id}`, "aria-hidden": "true" },
-    h("div", { class: "spark-dot", style: { "--spark": heroOf(spark)?.color || spark.content?.shape?.color || "#FFFFFF" }, html: journeyIcon(j.id, 34) }),
+    // The topic picture, so a kid finds their Spark by what it's about.
+    spark.icon
+      ? sparkPicture(spark)
+      : h("div", { class: "spark-dot", style: { "--spark": heroOf(spark)?.color || spark.content?.shape?.color || "#FFFFFF" }, html: journeyIcon(j.id, 34) }),
   );
   return h("article", { class: `card spark-card${selected ? " is-selected" : ""}` },
     art,
@@ -86,8 +90,8 @@ export function galleryScreen({ id } = {}) {
     side = sharePanel(selected);
   } else {
     // "Open a share code" in the rail lands here with the code box open and ready.
-    const fromRail = railIntent.openCodeBox;
-    railIntent.openCodeBox = false;
+    const fromRail = menuIntent.openCodeBox;
+    menuIntent.openCodeBox = false;
     const code = codeForm(fromRail);
     if (fromRail) code.input.dataset.autofocus = "";
     side = h("div", { class: "gallery-side" },
