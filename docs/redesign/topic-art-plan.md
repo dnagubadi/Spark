@@ -79,6 +79,8 @@ Old saves: the preset swap happens once, when a Spark is drafted, never when one
 
 **Then AI topics.** After the offline sheet passes, one small batch with AI on: the same 20 topics, classify + draft only, saved as fixtures so the sheet can be redrawn without new calls. Same criteria.
 
-## 7. What Phase 2 builds from this (the first slice)
+## 7. What is built so far (Dec 6)
 
-`icon` on the Spark with its fallback chain and migration; the topic picture component; the picture on the top bar, Making, Overview, Ask chips, Today's Sparks and as the stage badge on Change It Make it; the Credits link; five presets to prove the path (shark, cat, rocket, volcano, bus); two new parts (`stripes`, `teeth`). Everything else in this plan is in `opus-tasks.md`.
+`icon` on the Spark with its fallback chain and migration (`iconFor` in `shared/spark-format.js`); the topic picture component (`studio/src/ui/topic-picture.js`); the picture in the top bar, on Ask's idea chips, on Making, the overview, the finish card, Today's Sparks cards and as the stage badge on Change It Make it; the Credits link in the Menu; two matcher fixes ("sea turtles" finds the turtle, "rollercoasters" finds the roller coaster). On the 20 test topics the matcher finds a fitting picture for 18; `pottery` has none and `a water bottle` gets a lotion bottle.
+
+Not built yet: the AI naming the picture, presets, new parts, composition rules, `band`, color echo, supporting pictures and the recognizability sheets. They are tasks B1 to B8 in `opus-tasks.md`.

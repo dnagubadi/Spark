@@ -1,6 +1,6 @@
 # Spark Studio redesign: flow, UI, journeys and accessibility (handoff 07 spec)
 
-Phase 1 of handoff 07. Written Dec 6, 2026 against `main` at `5e58eb0`. **No code has been changed yet.** Declan reviews this, then Phase 2 builds the shared foundation.
+Phase 1 of handoff 07, written Dec 6, 2026 and approved by Declan the same day. The shared foundation (Phase 2) is built on this branch; section 9 lists what exists and `opus-tasks.md` lists what's left.
 
 Companion files (same folder):
 - `journey-template-v2.md`: chapters and beats, the pattern every journey follows, the new-journey checklist.
@@ -25,7 +25,7 @@ This spec rests on the audit in handoff 07, the design rules and published kid-U
 | 9 | **One surface: frosted glass, 86% cream. A navy outline means "you can press this".** The desert wallpaper is replaced by drifting orange and blue shapes that go still and pale behind Play. | Keeps the frost Declan likes, makes it one recipe, fixes contrast. |
 | 10 | **Chapters lock forward and say why.** Finished chapters can be revisited freely. A quiet "Skip" appears if a kid is stuck. | Later chapters use what the kid made earlier, and their words arrive in the background. |
 
-**Needs Declan** (details in section 10): merge `hear-it-sounds` before Phase 2; yes or no on a Spark mascot; confirm the menu wording "Today's Sparks".
+**Status:** approved by Declan on Dec 6. Section 9 says what is built and where the build differs.
 
 ---
 
@@ -499,18 +499,32 @@ Journey-specific result lines ("Warmer!", "Got it! ✓", "Close! Up a bit") stay
 
 ---
 
-## 9. What Phase 2 builds (for reference; unchanged from the handoff)
+## 9. As built (Phase 2, Dec 6) and where it differs from this spec
 
-Tokens and base styles; top bar and menu; step host with chapters, beats and Overview; controller strip; caption; Change It Make it as the reference layout in beats; topic picture plumbing (first slice of `topic-art-plan.md`); the Ask, loading and narrow-screen quick fixes; the four "fix first" accessibility items plus the should-fix items the shell touches. Everything else goes to `opus-tasks.md`.
+Built: tokens and the one glass recipe; the new background; top bar and Menu; step host with chapters, beats, lock-with-a-reason, Skip and the finish card; the controller strip; the caption with read aloud; Change It Make it as the reference layout in beats; `spark.icon` and the topic picture; Ask; Making, overview and the AI-failure card; the four "fix first" items and most "should fix" items. Everything else is in `opus-tasks.md`.
 
-If `hear-it-sounds` merges after Phase 2 starts, these Hear It files need the new layout: `step-play.js` (pads move to the strip, picture on the stage), `step-stack.js`, `step-match.js`, `board.js`, `scene.js` (picture jump), plus `shared/hear-it/normalize.js` and `shared/spark-format.js` (the picture moves from `content.art` to the top-level `icon`).
+Differences to know about:
 
----
+| Spec | As built | Why |
+|---|---|---|
+| A locked chapter explains itself in the caption | It uses a toast ("Finish Make it first!") | Steps that aren't beats yet have no shared caption; a toast works in all of them. |
+| Controls a chapter doesn't use aren't drawn | All controls are always drawn | Left for task A12. |
+| One shared "Getting your next part ready…" line | Each old step keeps its own line | Left for task A11. |
+| The AI names the picture (`art` in classify) | The picture is matched from the topic and the thing's name | No prompt was changed in Phase 2 (can't be tested offline). Task B1. |
+| Five topic presets and two new parts in the first slice | Not built | The picture plumbing took the slice; presets and parts are tasks B3 and B4. |
+| Finish card after the last beat's reveal | Reached by a "Finish" button in the chapter strip once Show it is done | Show it isn't beats yet (task A2). |
+| Remix, Today's Sparks, Take home, Open, Station per section 2 | They only got the new top bar | Tasks C1 to C4. |
+| Mascot on Making, failure and empty screens | Not built; Making falls back to the old friendly face when a topic has no picture | Task C5 (Declan said yes to a small, unnamed one). |
+| Journey short line | Stored as `kid` on each journey in `shared/journeys.js` | |
 
-## 10. Decisions for Declan
+Tools used: a headless browser (Playwright) for screenshots and a scripted accessibility check. No design skills, Figma, Lighthouse or Axe were used; Lighthouse and Axe are task D6.
 
-1. **Merge `hear-it-sounds` before Phase 2?** (Recommended: yes.) The topic picture plan uses its 695 OpenMoji pictures, `shared/topic-art.js` and `CREDITS.md`. Without it, Phase 2 has to copy those files onto the redesign branch and you'd get conflicts later.
-2. **A Spark mascot?** (Recommended: yes, small.) The hemisphere with a face, three expressions (waiting, cheering, oops), on Making, failure and empty screens only. If no, those screens use the plain hemisphere mark. Does it get a name?
-3. **"Today's Sparks" as the menu word** (the brief also says "My Sparks"). Recommended: "Today's Sparks" while there are no accounts; "My Sparks" when Supabase lands.
-4. **Tapping an idea chip starts the Spark at once** (no second press). Fast on camera and for kids; say if you'd rather it fill the box.
-5. Not decided here, on purpose: Catch It's purpose, the Supabase schema.
+## 10. Decisions
+
+Decided by Declan on Dec 6 ("Go, use your recommendations"):
+1. `hear-it-sounds` was merged before Phase 2, so the picture library is on `main`.
+2. A small, unnamed mascot: yes (not built yet, task C5).
+3. The menu says "Today's Sparks" while there are no accounts.
+4. Tapping an idea chip starts the Spark at once.
+
+Still open, on purpose: Catch It's purpose, the Supabase schema.
