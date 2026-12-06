@@ -1,63 +1,60 @@
-// 1 · ASK: type a topic or tap an idea, then Spark it (or press Ignite).
+// 1 · ASK: one question, one box, one button, six ideas. Type a topic or tap an
+// idea, then Spark it (or press Ignite). The journey is picked for you.
+//
+// A topic that was too tricky (or not kid-safe) comes back here with a gentle
+// nudge and the same ideas; there is no separate "try another" screen.
 import { h } from "../lib/dom.js";
 import { go } from "../lib/router.js";
 import { session } from "../lib/session.js";
 import { onPlug } from "../lib/plug.js";
 import { CONFIG } from "../config.js";
-import { JOURNEYS } from "../../../shared/journeys.js";
 import { cleanTopic } from "../../../shared/rank.js";
 import { studioShell } from "../ui/shell.js";
-import { journeyIcon } from "../ui/icons.js";
-import { accordion } from "../ui/accordion.js";
 import { ctaButton } from "../ui/cta.js";
+import { pictureForWords } from "../ui/topic-picture.js";
 
-export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curious about?", lead = null, art = null } = {}) {
-  const note = h("p", { class: "ask-note", role: "status" });
+const PLACEHOLDER = "sharks, pizza, the Moon…";
+
+export function askScreen() {
+  // A tricky topic swaps in a second set of ideas, once.
+  const tricky = session.tricky;
+  session.tricky = false;
+  const ideas = tricky ? CONFIG.tryAnotherIdeas : CONFIG.ideas;
+  // The box always starts empty, so a new topic is never typed onto the old one.
+  session.topic = "";
+
+  const note = h("p", { class: `ask-note${tricky ? " is-error" : ""}`, role: "status" }, tricky ? "Hmm, that one's tricky. Try one of these!" : "");
   const input = h("input", {
     id: "topic", class: "ask-input", type: "text", autocomplete: "off", maxlength: "60",
-    placeholder: "like pottery, sharks or a water bottle", value: session.topic, "data-autofocus": true,
+    placeholder: PLACEHOLDER, "aria-labelledby": "ask-title", enterkeyhint: "go",
   });
 
   function submit(topic) {
     const t = cleanTopic(topic ?? input.value);
     if (!t) {
-      note.textContent = "Type something you like first, or tap an idea.";
+      note.textContent = "Type something you like, or tap an idea.";
       note.classList.add("is-error");
       input.focus();
       return;
     }
     session.topic = t;
     sparkIt.setBusy(true);
-    go("/sorting");
+    go("/build");
   }
 
-  const sparkIt = ctaButton({ label: "Spark it", type: "submit", size: "xl" });
-
-  // The Ask card is the screen: the topic field, Spark it, and the note right under the field.
-  const form = h("form", { class: "card card--feature ask-card", onsubmit: (e) => { e.preventDefault(); submit(); } },
-    h("label", { for: "topic" }, "Type anything. A thing, an animal, a hobby, a place."),
+  const sparkIt = ctaButton({ label: "Spark it", type: "submit", size: "kid" });
+  const form = h("form", { class: "ask-form", onsubmit: (e) => { e.preventDefault(); submit(); } },
     h("div", { class: "ask-row" }, input, sparkIt),
     note,
   );
 
-  const chips = ideas.map((idea) => h("button", { class: "chip", type: "button", onclick: () => submit(idea) }, idea));
+  // An idea is its picture and a word or two. Tapping one starts the Spark.
+  const chips = ideas.map((idea) =>
+    h("button", { class: "chip", type: "button", onclick: () => submit(idea) }, pictureForWords(idea), idea));
 
-  const journeyChips = JOURNEYS.map((j) => {
-    const btn = h("button", {
-      class: "btn journey-chip", type: "button", "aria-pressed": String(session.lockedJourney === j.id),
-      html: `${journeyIcon(j.id)}<span>${j.name}</span>`,
-      onclick: () => {
-        session.lockedJourney = session.lockedJourney === j.id ? null : j.id;
-        journeyChips.forEach((b) => b.setAttribute("aria-pressed", String(b === btn && session.lockedJourney === j.id)));
-      },
-    });
-    return btn;
-  });
-
-  // Spark-Plug: Knob 1 scrolls the ideas, Ignite sparks it.
+  // Spark-Plug: Knob 1 moves through the ideas, Ignite sparks it.
   let pick = -1;
   const off = onPlug((e) => {
-    // Ignite shows the Spark it win state first, then sparks it.
     if (e.type === "ignite") {
       const topic = pick >= 0 && !input.value.trim() ? ideas[pick] : undefined;
       sparkIt.fire(() => submit(topic));
@@ -72,47 +69,25 @@ export function askScreen({ ideas = CONFIG.ideas, heading = "What are you curiou
     }
   });
 
-  // Secondary: folded away, but one tap opens them. Opens by itself when a
-  // journey is already picked.
-  const journeysBlock = accordion({
-    id: "ask-journeys",
-    title: "Already know what you want to make?",
-    open: Boolean(session.lockedJourney),
-    children: [
-      h("p", { class: "muted small" }, "Pick one first. It's optional."),
-      h("div", { class: "journey-chips", role: "group", "aria-label": "Pick a journey first" }, journeyChips),
-    ],
-  });
-  journeysBlock.classList.add("ask-more");
-
-  // Opens by itself when a Spark-Plug (any gamepad) is plugged in.
-  const plugBlock = accordion({
-    id: "ask-plug",
-    title: "Using a Spark-Plug?",
-    open: [...(navigator.getGamepads?.() || [])].some(Boolean),
-    children: h("div", { class: "plug-hint" },
-      h("span", { class: "dome", "aria-hidden": "true" }),
-      h("span", { html: "Turn <b>Knob 1</b> to scroll the ideas, then press <b>Ignite</b> to Spark it." }),
-    ),
-  });
-  plugBlock.classList.add("ask-more");
-  const onPad = () => (plugBlock.open = true);
-  window.addEventListener("gamepadconnected", onPad);
+  // Walk up and type: a letter typed while nothing is focused lands in the box.
+  // (The box isn't focused for you, so the skip link stays the first Tab stop.)
+  const typeAnywhere = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;
+    const at = document.activeElement;
+    if (at && at !== document.body && at.tagName !== "H1") return;
+    if (document.body.dataset.modal === "open") return;
+    input.focus(); // the key press then types into the box as usual
+  };
+  window.addEventListener("keydown", typeAnywhere, true);
 
   const el = studioShell({
+    bg: "lively",
     mainClass: "ask",
     main: [
-      art,
-      h("h1", {}, heading),
-      lead && h("p", { class: "lead" }, lead),
+      h("h1", { id: "ask-title" }, "What are you ", h("span", { class: "hl" }, "curious"), " about?"),
       form,
-      h("div", { class: "ask-section" },
-        h("span", {}, "Or tap an idea:"),
-        h("div", { class: "chip-row" }, chips),
-      ),
-      journeysBlock,
-      plugBlock,
+      h("ul", { class: "chip-row", "aria-label": "Ideas" }, chips.map((c) => h("li", {}, c))),
     ],
   });
-  return { el, cleanup: () => { off(); window.removeEventListener("gamepadconnected", onPad); }, submitButton: sparkIt };
+  return { el, cleanup: () => { off(); window.removeEventListener("keydown", typeAnywhere, true); }, submitButton: sparkIt };
 }

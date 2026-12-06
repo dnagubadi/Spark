@@ -1,31 +1,69 @@
-// The Spark-Plug control strip: joystick, 3 knobs, 4 buttons and Ignite, drawn
-// like the real controller. Every control works with touch, mouse, keyboard and
-// the physical Spark-Plug, so the controller is a bonus, never required.
+// The Spark-Plug controller strip: joystick, 3 knobs, 4 buttons and Ignite, laid
+// out like the real controller. It is the ONLY place controls live on a Play
+// screen (no side panels with the same controls), and it doubles as the legend
+// for the physical Spark-Plug. Every control works with touch, mouse, keyboard
+// and the Spark-Plug, so the controller is a bonus, never required.
 //
 // controlStrip({ controls, buttonArt, onKnob, onButton, onIgnite, onStick })
-//   -> { el, setKnob(i, value), setPressed(i, bool), cleanup() }
+//   -> { el,
+//        setKnob(i, value), setPressed(i, bool),
+//        setFocus(id),        light the one control this beat is about:
+//                             "knob1".."knob3", "button1".."button4", "buttons",
+//                             "joystick", "ignite", or null for none
+//        setIgnite(label, ready)  what Ignite says ("Next") and whether it pulses
+//        cleanup() }
+//
+// What each card shows:
+//   knob      1, 2 or 3 dots (like the marks on the real knobs), its name, a dial
+//             and its two words. Tap a word to turn it a step that way (so
+//             nothing needs dragging). Never "KNOB 1", never "In between".
+//   button    a letter (A to D), a color cap and its label, wrapped, never cut off
+//   joystick  the stick and its job
+//   Ignite    the orange dome with its label under it (orange is never behind text)
 
 import { h } from "../lib/dom.js";
 import { onPlug } from "../lib/plug.js";
 import { knobSVG, stickSVG, capSVG } from "./icons.js";
 
+const LETTERS = ["A", "B", "C", "D"];
+const STEP = 15; // how far tapping a knob's word turns it
+
+// The words a screen reader hears for a knob's position.
+export function knobWords(k, v) {
+  return v < 34 ? k.low : v > 66 ? k.high : `between ${k.low} and ${k.high}`;
+}
+
 export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, onButton, onIgnite, onStick }) {
   const knobs = controls.knobs.map((k, i) => {
     const input = h("input", {
       id: `knob-${i}`, type: "range", min: "0", max: "100", value: String(k.start),
-      "aria-label": `Knob ${i + 1}: ${k.label}`, "aria-valuetext": "",
+      "aria-label": `${k.label}, knob ${i + 1}`, "aria-valuetext": "",
     });
     const face = h("div", { class: "knob", html: knobSVG() });
     face.append(input);
-    const box = h("div", { class: "ctl" },
-      h("div", { class: "knob-wrap" }, face, h("span", { class: "ctl-label" }, `KNOB ${i + 1}`)),
-      h("label", { class: "ctl-name", for: `knob-${i}` }, k.label),
+    const lowBtn = h("button", { type: "button", "aria-label": `${k.low}: turn ${k.label} down`, onclick: () => step(-STEP) }, k.low);
+    const highBtn = h("button", { type: "button", "aria-label": `${k.high}: turn ${k.label} up`, onclick: () => step(STEP) }, k.high);
+    const box = h("div", { class: "ctl ctl-knob", "data-ctl": `knob${i + 1}` },
+      h("div", { class: "knob-top" },
+        face,
+        h("div", { class: "knob-id" },
+          h("span", { class: "knob-dots", "aria-hidden": "true" }, Array.from({ length: i + 1 }, () => h("i"))),
+          h("label", { class: "ctl-name", for: `knob-${i}` }, k.label),
+        ),
+      ),
+      h("div", { class: "knob-words" }, lowBtn, highBtn),
     );
     const paint = (v) => {
       face.querySelector(".needle").setAttribute("transform", `rotate(${-135 + v * 2.7})`);
       face.querySelectorAll(".tick").forEach((t) => t.setAttribute("stroke", Number(t.dataset.i) * 10 <= v ? "#1B2A4A" : "#E3D3C3"));
-      input.setAttribute("aria-valuetext", v < 34 ? k.low : v > 66 ? k.high : "In between");
+      input.setAttribute("aria-valuetext", knobWords(k, v));
+      lowBtn.classList.toggle("is-near", v < 34);
+      highBtn.classList.toggle("is-near", v > 66);
     };
+    function step(delta) {
+      const v = Math.min(100, Math.max(0, +input.value + delta));
+      input.value = String(v); paint(v); onKnob(i, v);
+    }
     input.addEventListener("input", () => { paint(+input.value); onKnob(i, +input.value); });
 
     // Drag up/down or around the knob with a finger, like turning a real one.
@@ -49,10 +87,11 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
     return { box, input, paint };
   });
 
+  // One <span> per button holds its label (journeys relabel it through that span).
   const buttons = controls.buttons.map((b, i) =>
     h("button", {
-      class: "plug-btn", type: "button", "aria-pressed": "false",
-      html: `${capSVG(buttonArt(b, i))}<span></span>`,
+      class: "plug-btn", type: "button", "aria-pressed": "false", "data-ctl": `button${i + 1}`,
+      html: `<b aria-hidden="true">${LETTERS[i]}</b>${capSVG(buttonArt(b, i))}<span></span>`,
       onclick: () => onButton(i),
     }),
   );
@@ -61,7 +100,7 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
   // Joystick: drag left/right, or focus it and use the arrow keys.
   const stick = h("button", {
     class: "stick", type: "button", html: stickSVG(),
-    "aria-label": `Joystick: ${controls.joystick.label}. Use the left and right arrow keys.`,
+    "aria-label": `${controls.joystick.label}: joystick. Use the left and right arrow keys.`,
   });
   let stickDrag = null;
   const lean = (x) => stick.querySelector(".stick-top").setAttribute("transform", `rotate(${x * 18} 38 46)`);
@@ -82,17 +121,17 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
   stick.addEventListener("pointerup", stickEnd);
   stick.addEventListener("pointercancel", stickEnd);
 
-  const ignite = h("button", { class: "ignite", type: "button", "aria-label": `Ignite: ${controls.ignite.label}`, onclick: () => onIgnite() });
+  const igniteName = h("b", { class: "ctl-name" }, controls.ignite.label);
+  const ignite = h("button", { class: "ignite", type: "button", "aria-label": `${controls.ignite.label}: Ignite`, onclick: () => onIgnite() });
+  const stickBox = h("div", { class: "ctl ctl-stick", "data-ctl": "joystick" }, stick, h("b", { class: "ctl-name" }, controls.joystick.label));
+  const buttonsBox = h("div", { class: "ctl ctl-buttons", "data-ctl": "buttons" }, h("div", { class: "plug-buttons" }, buttons));
+  const igniteBox = h("div", { class: "ctl ignite-ctl", "data-ctl": "ignite" },
+    h("div", { class: "ignite-stack" }, ignite, h("span", { class: "ignite-base", "aria-hidden": "true" })),
+    igniteName,
+  );
 
   const el = h("footer", { class: "strip", "aria-label": "Controls, on screen or on the Spark-Plug" },
-    h("div", { class: "ctl" }, h("span", { class: "ctl-label" }, "JOYSTICK"), h("b", { class: "ctl-name" }, controls.joystick.label), stick),
-    knobs.map((k) => k.box),
-    h("div", { class: "ctl ctl-buttons" }, h("span", { class: "ctl-label" }, "BUTTONS"), h("div", { class: "plug-buttons" }, buttons)),
-    h("div", { class: "ctl ignite-ctl" },
-      h("span", { class: "ctl-label" }, "IGNITE"),
-      h("div", { class: "ignite-stack" }, ignite, h("span", { class: "ignite-base", "aria-hidden": "true" })),
-      h("b", { class: "ctl-name" }, controls.ignite.label),
-    ),
+    stickBox, knobs.map((k) => k.box), buttonsBox, igniteBox,
   );
 
   function setKnob(i, v) {
@@ -100,6 +139,19 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
     k.input.value = String(v);
     k.paint(v);
     onKnob(i, v);
+  }
+
+  // Light the one control the current beat is about. The rest stay usable.
+  function setFocus(id) {
+    el.classList.toggle("has-focus", Boolean(id));
+    const boxId = id && /^button\d$/.test(id) ? "buttons" : id;
+    el.querySelectorAll(".ctl").forEach((c) => c.classList.toggle("is-focus", c.dataset.ctl === boxId));
+  }
+
+  function setIgnite(label = controls.ignite.label, ready = false) {
+    igniteName.textContent = label;
+    ignite.setAttribute("aria-label", `${label}: Ignite`);
+    igniteBox.classList.toggle("is-ready", ready);
   }
 
   const flash = (node) => { node.classList.add("is-down"); setTimeout(() => node.classList.remove("is-down"), 140); };
@@ -121,6 +173,8 @@ export function controlStrip({ controls, buttonArt = () => "#FFFFFF", onKnob, on
     el,
     setKnob,
     setPressed: (i, on) => buttons[i].setAttribute("aria-pressed", String(on)),
+    setFocus,
+    setIgnite,
     cleanup: off,
   };
 }

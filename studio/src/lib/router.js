@@ -2,6 +2,7 @@
 
 const routes = [];
 let cleanup = null;
+let firstRender = true;
 
 export function route(pattern, render) {
   const keys = [];
@@ -34,7 +35,13 @@ export async function render() {
     app.replaceChildren(view.el || view);
     cleanup = view.cleanup || null;
     window.scrollTo(0, 0);
-    const focusTarget = app.querySelector("[data-autofocus]") || app.querySelector("h1");
+    // Each screen gets its own page title, from its h1.
+    const h1 = app.querySelector("h1");
+    document.title = h1?.textContent.trim() ? `${h1.textContent.trim()} · Spark Studio` : "Spark Studio";
+    // On the first load nothing is focused, so the skip link is the first Tab
+    // stop. After that, each new screen moves focus to its heading.
+    if (firstRender) { firstRender = false; return; }
+    const focusTarget = app.querySelector("[data-autofocus]") || h1;
     if (focusTarget) {
       if (!focusTarget.hasAttribute("tabindex") && focusTarget.tagName === "H1") focusTarget.setAttribute("tabindex", "-1");
       focusTarget.focus({ preventScroll: true });

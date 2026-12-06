@@ -1,13 +1,14 @@
 // 3 · PLAY: play the Spark on screen or with the Spark-Plug.
-import { h, toast } from "../lib/dom.js";
+import { h } from "../lib/dom.js";
 import { go } from "../lib/router.js";
 import { session } from "../lib/session.js";
-import { getSpark, saveSpark } from "../lib/store.js";
+import { getSpark } from "../lib/store.js";
+export { saveAndShow } from "../lib/save.js";
 import { journeyById } from "../../../shared/journeys.js";
 import { BOARDS } from "../journeys/index.js";
 import { studioShell } from "../ui/shell.js";
 import { journeyIcon } from "../ui/icons.js";
-import { ctaButton } from "../ui/cta.js";
+import { sparkPicture } from "../ui/topic-picture.js";
 
 // Find the Spark a route means: "working" is the one in progress, anything else
 // is an id in Today's Sparks.
@@ -18,35 +19,22 @@ export function resolveSpark(id) {
   return saved;
 }
 
-export function saveAndShow(spark) {
-  const { spark: saved, ok } = saveSpark(spark);
-  session.working = saved;
-  if (!ok) toast("This browser couldn't save it. Ask a grown-up to check storage.");
-  go(`/sparks/${saved.id}`);
-}
-
 export function playScreen({ id }) {
   const spark = resolveSpark(id);
   if (!spark) return go("/ask");
   const board = BOARDS[spark.journey];
-  if (!board) return go(`/soon/${spark.journey}`);
+  if (!board) return go("/ask");
   const j = journeyById(spark.journey);
   session.remixHistory = [];
 
-  // The board lays out its own columns; the shell gives it the rail and top bar.
+  // The top bar carries only what says "this is your Spark": the topic picture,
+  // its title and its journey. Save and "Change it" are on the finish card; Remix
+  // and Start over are in the Menu.
   const shell = (main) => studioShell({
-    rail: "compact",
     screenClass: "screen--play",
     title: spark.title,
-    badges: [
-      h("span", { class: "pill pill--journey", html: `${journeyIcon(j.id, 20)}<span>${j.name}</span>` }),
-      spark.source === "offline" && h("span", { class: "pill pill--mode", title: "Drafted without AI, from Spark's built-in starters" }, "Offline draft"),
-    ],
-    actions: [
-      h("a", { class: "btn", href: "#/ask" }, "Start over"),
-      h("a", { class: "btn", href: `#/remix/${id}` }, "Remix"),
-      ctaButton({ label: "Save", onclick: () => saveAndShow(spark) }),
-    ],
+    picture: sparkPicture(spark),
+    badges: [h("span", { class: "pill pill--journey", html: `${journeyIcon(j.id, 20)}<span>${j.name}</span>` })],
     mainClass: "play",
     main,
   });

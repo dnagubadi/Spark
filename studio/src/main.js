@@ -6,16 +6,13 @@ import "@fontsource/atkinson-hyperlegible-next/700.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 
-import { route, startRouter } from "./lib/router.js";
+import { route, go, startRouter } from "./lib/router.js";
+import { session } from "./lib/session.js";
 import { startPlug } from "./lib/plug.js";
 import { armAudio } from "./lib/sfx.js";
 import { startIdle } from "./lib/idle.js";
 import { nextExplorer } from "./lib/handoff.js";
 import { askScreen } from "./screens/ask.js";
-import { sortingScreen } from "./screens/sorting.js";
-import { rankedScreen } from "./screens/ranked.js";
-import { tryAnotherScreen } from "./screens/try-another.js";
-import { soonScreen } from "./screens/soon.js";
 import { buildScreen } from "./screens/build.js";
 import { playScreen } from "./screens/play.js";
 import { remixScreen } from "./screens/remix.js";
@@ -25,11 +22,13 @@ import { stationScreen } from "./screens/station.js";
 import { startQuickActions } from "./ui/quick-actions.js";
 
 route("/ask", () => askScreen());
-route("/sorting", sortingScreen);
-route("/ranked", rankedScreen);
-route("/try-another", tryAnotherScreen);
-route("/soon/:journey", soonScreen);
-route("/build/:journey", buildScreen);
+route("/build", buildScreen);            // Making, then the journey overview
+route("/build/:journey", buildScreen);   // the same, with the journey already chosen
+// Old screens that are gone (the journey is auto-picked now). Old links still land somewhere good.
+route("/sorting", () => go("/build"));
+route("/ranked", () => go("/ask"));
+route("/soon/:journey", () => go("/ask"));
+route("/try-another", () => { session.tricky = true; go("/ask"); });
 route("/play/:id", playScreen);
 route("/remix/:id", remixScreen);
 route("/sparks", () => galleryScreen());

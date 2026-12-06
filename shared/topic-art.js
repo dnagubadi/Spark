@@ -710,7 +710,8 @@ export const ART_IDS = ART.map((a) => a.id);
 export const artUrl = (id) => (id && ART_IDS.includes(id) ? `/art/${id}.svg` : null);
 
 const stems = (w) => [w, w.replace(/ies$/, "y"), w.replace(/es$/, ""), w.replace(/s$/, "")];
-const STOP = new Set("a an the of and with my big small little tiny giant how what why who in on at to for about".split(" "));
+const STOP = new Set("a an the of and with my big small little tiny giant how what why who in on at to for about water".split(" "));
+// ("water" is skipped: on its own it only finds a water buffalo or a water pistol.)
 
 // Topics kids pick a lot whose best drawing has another name.
 const ALIAS = {
@@ -721,7 +722,7 @@ const ALIAS = {
   car: "automobile", race: "racing-car", plane: "airplane", fire: "fire", camping: "camping", rainforest: "palm-tree",
   bug: "lady-beetle", insect: "lady-beetle", sport: "soccer-ball", football: "american-football", magic: "magic-wand",
   halloween: "jack-o-lantern", ghost: "ghost", science: "test-tube", chemistry: "test-tube", art: "artist-palette",
-  painting: "artist-palette", moon: "full-moon", truck: "fire-engine", computer: "laptop", coding: "laptop", game: "video-game", video: "video-game",
+  painting: "artist-palette", rollercoaster: "roller-coaster", coaster: "roller-coaster", moon: "full-moon", truck: "fire-engine", computer: "laptop", coding: "laptop", game: "video-game", video: "video-game",
 };
 
 // The best picture for some words, earlier texts counting more. null if nothing fits.
@@ -738,7 +739,10 @@ export function findArt(...texts) {
       if (a.id === slug) s = 10;
       else for (const w of words) {
         const forms = stems(w);
-        if (forms.some((f) => ALIAS[f] === a.id)) s = Math.max(s, 9);
+        // The last word is what the topic is ("sea turtles" are turtles), so a
+        // drawing named exactly that beats an alias for an earlier word.
+        if (w === words[words.length - 1] && a.name.length === 1 && forms.includes(a.name[0])) s = Math.max(s, 9.5);
+        else if (forms.some((f) => ALIAS[f] === a.id)) s = Math.max(s, 9);
         else if (a.name.length === 1 && forms.includes(a.name[0])) s = Math.max(s, 8);
         else if (forms.some((f) => a.name.includes(f))) s = Math.max(s, 5 - Math.min(3, a.name.length - 1));
         else if (forms.some((f) => a.tags.has(f))) s = Math.max(s, 1.5);

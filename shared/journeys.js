@@ -9,6 +9,7 @@ export const JOURNEYS = [
     id: "change-it",
     name: "Change It",
     verb: "Shape and style a thing, then reveal it",
+    kid: "Shape it your way.", // the short line kids see on the overview
     engine: "p5.js",
     purpose: "one thing's shape and look: you design an object",
     steps: ["Make it", "Move it", "Show it"],
@@ -19,6 +20,7 @@ export const JOURNEYS = [
     id: "hear-it",
     name: "Hear It",
     verb: "Make sounds, stack a song, train your ear",
+    kid: "Play it. Stack it. Make a song.", // the short line kids see on the overview
     engine: "Tone.js",
     purpose: "sound: pitch, rhythm, layering and effects",
     steps: ["Play it", "Stack it", "Match it"],
@@ -29,6 +31,7 @@ export const JOURNEYS = [
     id: "catch-it",
     name: "Catch It",
     verb: "Catch the good things, dodge the rest",
+    kid: "Catch the good things.", // the short line kids see on the overview
     engine: "Phaser",
     purpose: "living things and trade-offs: every strength costs something",
     steps: ["Tune it", "Catch it", "Beat it"],
@@ -39,6 +42,7 @@ export const JOURNEYS = [
     id: "explore-it",
     name: "Explore It",
     verb: "Travel through a world and find things out",
+    kid: "Make the place. Walk it. Find things.", // the short line kids see on the overview
     engine: "Phaser + Tiled",
     purpose: "places: geography, habitats, why a place is like it is",
     steps: ["Shape it", "Walk it", "Find it"],
@@ -49,6 +53,7 @@ export const JOURNEYS = [
     id: "build-it",
     name: "Build It",
     verb: "Build a machine and watch the physics play out",
+    kid: "Meet the parts. Build it. Test it.", // the short line kids see on the overview
     engine: "Matter.js",
     purpose: "how things work: build the real thing part by part, then test what each part does",
     steps: ["Meet the parts", "Build it", "Test it"],
