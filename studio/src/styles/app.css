@@ -362,6 +362,8 @@ dialog.menu::backdrop { background: rgb(27 42 74 / 0.55); }
   border-radius: var(--radius-control); border: 3px solid var(--navy); background: var(--white);
   font-size: var(--fs-lead);
 }
+/* Focus here is a thicker navy edge, not the yellow ring: the box is focused most of the time. */
+.ask-input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--navy); border-radius: var(--radius-control); }
 .ask-input::placeholder { color: #5d6781; }
 .ask-note { min-height: 1.75rem; font-size: var(--fs-body); font-weight: var(--fw-strong); }
 .ask-note.is-error { color: var(--ember); }
