@@ -53,7 +53,7 @@ export const JOURNEYS = [
     purpose: "forces and machines: gravity, bounce, friction, build and test",
     steps: ["Tune it", "Build it", "Run it"],
     icon: "gear",
-    built: false,
+    built: true,
   },
 ];
 

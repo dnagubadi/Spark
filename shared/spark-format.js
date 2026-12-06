@@ -36,6 +36,7 @@ import { normalizeChangeIt, normalizeChangeItSteps, normalizeChangeItMade } from
 
 import { JOURNEY_IDS } from "./journeys.js";
 import { normalizeHearIt, normalizeHearItSteps, normalizeHearItMade } from "./hear-it/normalize.js";
+import { normalizeBuildIt, normalizeBuildItSteps, normalizeBuildItMade } from "./build-it/normalize.js";
 
 export const FORMAT = "spark/1";
 
@@ -43,6 +44,7 @@ export const FORMAT = "spark/1";
 const JOURNEY_CODE = {
   "change-it": { body: normalizeChangeIt, steps: normalizeChangeItSteps, made: normalizeChangeItMade },
   "hear-it": { body: normalizeHearIt, steps: normalizeHearItSteps, made: normalizeHearItMade },
+  "build-it": { body: normalizeBuildIt, steps: normalizeBuildItSteps, made: normalizeBuildItMade },
 };
 
 export function canPlay(journey) {
