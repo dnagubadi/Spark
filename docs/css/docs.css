@@ -343,3 +343,7 @@
 .docs-back {
   margin-top: var(--space-8);
 }
+
+/* Hero: the "Open Spark Studio" button and the early-wireframes note */
+.docs-hero__actions { margin-top: var(--space-5); }
+.docs-hero__note { max-width: 46rem; margin-top: var(--space-5); }

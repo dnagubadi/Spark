@@ -228,3 +228,20 @@ ul.row > li + li { margin-top: 0; }
   border-top: 1px solid rgb(200 208 224 / 0.25);
   font-size: var(--text-sm);
 }
+
+/* "Open Spark Studio": the way back to the Studio on every page. Outlined, so it
+   doesn't look like the filled "current page" pill next to it. */
+.site-nav a.site-nav__cta {
+  border: 2px solid var(--color-text);
+  margin-right: var(--space-2);
+}
+
+.site-nav a.site-nav__cta::after {
+  content: "\2192" / "";
+  margin-left: var(--space-2);
+}
+
+.site-nav a.site-nav__cta:hover {
+  background: var(--color-surface-warm);
+  text-decoration: underline;
+}
