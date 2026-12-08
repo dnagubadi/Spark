@@ -9,7 +9,7 @@ Spark is delivered as two halves, a physical prototype and a digital studio, at 
 
 # What the controller is made from
 
-- A microcontroller that shows up as a USB gamepad, for the first prototype
+- Arduino for the first prototype, showing up as a USB gamepad
 - 1 joystick, 3 knobs and 4 buttons, plus the Ignite button
 - Wood and 3D-printed parts for the enclosure
 

@@ -19,7 +19,7 @@ Spark Studio already reads a standard USB gamepad, so the Sparkplug will work wi
 
 The digital side comes first this fall; the controller is built next semester.
 
-- **First prototype:** wired up with a microcontroller that shows up as a USB gamepad.
+- **First prototype:** wired up with an Arduino that shows up as a USB gamepad.
 - **Final version:** a custom enclosure made with woodworking and 3D printing.
 
 **See the model:** [The Sparkplug](sparkplug.html) has renders of the controller and its dimensions.
