@@ -103,7 +103,7 @@ Or from the terminal (it prompts for the value, so it never lands in shell histo
 
 **Secrets only apply to new deployments.** After adding them, open Deployments > the latest one > Retry deployment (or push any commit).
 
-**4. Unlock the station.** On the expo laptop, open https://spark-studio.pages.dev/#/station, type the station code, Save. It should say "AI drafting is on". The code is kept in that browser and survives "All done, next explorer!". Any other browser (a phone scanning a Take it home QR, or someone who found the URL) gets offline drafts, and `/api/rank` and `/api/draft` answer `401 station_locked`.
+**4. Unlock the station.** On the expo laptop, open https://spark-studio.pages.dev/#/station, type the station code, Save. It should say "AI drafting is on". The code is kept in that browser and survives "All done, next explorer!". Any other browser (a phone scanning a Take it home QR, or someone who found the URL) gets offline drafts, and `/api/classify`, `/api/draft` and `/api/steps` answer `401 station_locked`.
 
 **Check it:** `curl -s https://spark-studio.pages.dev/api/health` should show `"ai":false,"locked":true` (curl has no code). To try the lock locally, put `SPARK_STATION_CODE=test-code` in `.dev.vars`, run `npm run preview:cf`, and unlock at http://localhost:8788/#/station.
 

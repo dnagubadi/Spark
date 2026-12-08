@@ -7,7 +7,7 @@ import { CHANGE_IT_STEPS_SCHEMA, changeItStepsPrompt } from "../../shared/prompt
 import { HEAR_IT_STEPS_SCHEMA, hearItStepsPrompt } from "../../shared/hear-it/prompts.js";
 import { BUILD_IT_STEPS_SCHEMA, buildItStepsPrompt } from "../../shared/build-it/prompts.js";
 import { EXPLORE_IT_STEPS_SCHEMA, exploreItStepsPrompt } from "../../shared/explore-it/prompts.js";
-import { cleanTopic, looksUnsafe } from "../../shared/rank.js";
+import { cleanTopic, hasUnsafeText, looksUnsafe } from "../../shared/rank.js";
 import { normalizeSpark, normalizeSteps } from "../../shared/spark-format.js";
 
 export const STEP_DRAFTERS = {
@@ -35,7 +35,10 @@ export async function onRequestPost({ request, env }) {
     }
     const { system, user } = drafter.prompt(t, clean);
     const raw = await askForJSON(env, { system, user, schema: drafter.schema, maxTokens: 900 });
-    return json({ steps: normalizeSteps(clean, raw) });
+    const steps = normalizeSteps(clean, raw);
+    // Check the AI's own words too. The studio swaps in safe offline steps.
+    if (hasUnsafeText(steps)) return json({ error: "The steps didn't pass the word check", kind: "unsafe_output" }, 422);
+    return json({ steps });
   } catch (err) {
     const e = err instanceof SparkAIError ? err : new SparkAIError(String(err));
     return json({ error: e.message, kind: e.kind }, e.status);

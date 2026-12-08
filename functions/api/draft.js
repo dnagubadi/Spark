@@ -6,7 +6,7 @@ import { CHANGE_IT_SCHEMA, changeItPrompt } from "../../shared/prompts.js";
 import { HEAR_IT_SCHEMA, hearItPrompt } from "../../shared/hear-it/prompts.js";
 import { BUILD_IT_SCHEMA, buildItPrompt } from "../../shared/build-it/prompts.js";
 import { EXPLORE_IT_SCHEMA, exploreItPrompt } from "../../shared/explore-it/prompts.js";
-import { cleanTopic, looksUnsafe } from "../../shared/rank.js";
+import { cleanTopic, hasUnsafeText, looksUnsafe } from "../../shared/rank.js";
 import { normalizeBody } from "../../shared/spark-format.js";
 
 const DRAFTERS = {
@@ -30,7 +30,10 @@ export async function onRequestPost({ request, env }) {
 
     const { system, user } = drafter.prompt(t, idea);
     const raw = await askForJSON(env, { system, user, schema: drafter.schema });
-    return json({ body: normalizeBody(journey, raw) });
+    const body = normalizeBody(journey, raw);
+    // Check the AI's own words too. The studio swaps in a safe offline draft.
+    if (hasUnsafeText(body)) return json({ error: "The draft didn't pass the word check", kind: "unsafe_output" }, 422);
+    return json({ body });
   } catch (err) {
     const e = err instanceof SparkAIError ? err : new SparkAIError(String(err));
     return json({ error: e.message, kind: e.kind }, e.status);

@@ -15,6 +15,29 @@ export function looksUnsafe(topic) {
   return BLOCKED.some((w) => new RegExp(`\\b${w}`).test(t));
 }
 
+// A second check, for words the AI wrote and for take-home links (anyone can build a
+// #/open/ link by hand, so its text can't be trusted). It is narrower than BLOCKED on
+// purpose: real facts for kids say "sharks smell blood" or "a lion kills its prey",
+// so only words that never belong in a kid's Spark are here, matched as whole words.
+// To add one, add it here and a line to tests/safety.test.js.
+const OUTPUT_BLOCKED = [
+  "porn\\w*", "nude\\w*", "naked", "sexy", "cocaine", "heroin", "meth", "marijuana",
+  "vodka", "whiske?y", "casino\\w*", "nazi\\w*", "suicide\\w*", "murder\\w*", "rape\\w*",
+  "fuck\\w*", "shit\\w*", "bitch\\w*", "cunt\\w*", "asshole\\w*", "bastard\\w*", "slut\\w*",
+  "whore\\w*", "kys", "kill yourself",
+];
+const OUTPUT_RE = new RegExp(`\\b(?:${OUTPUT_BLOCKED.join("|")})\\b`, "i");
+
+// True when any piece of text anywhere inside `value` (a string, a Spark, an AI
+// reply) has a word from OUTPUT_BLOCKED.
+export function hasUnsafeText(value, depth = 0) {
+  if (depth > 12 || value === null || value === undefined) return false;
+  if (typeof value === "string") return OUTPUT_RE.test(value);
+  if (Array.isArray(value)) return value.some((v) => hasUnsafeText(v, depth + 1));
+  if (typeof value === "object") return Object.values(value).some((v) => hasUnsafeText(v, depth + 1));
+  return false;
+}
+
 export function cleanTopic(topic) {
   return String(topic || "").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
 }

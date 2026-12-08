@@ -1,9 +1,9 @@
 // Talks to the server functions in functions/api. If the AI isn't set up (no key,
 // no Wi-Fi), falls back to offline mode so the station keeps working.
 
-import { offlineRank, offlineDraft, offlineClassify, offlineSteps } from "../../../shared/offline.js";
+import { offlineDraft, offlineClassify, offlineSteps } from "../../../shared/offline.js";
 import { normalizeSteps } from "../../../shared/spark-format.js";
-import { normalizeRank, normalizeClassify } from "../../../shared/rank.js";
+import { normalizeClassify } from "../../../shared/rank.js";
 
 // ---- Station code ---------------------------------------------------------------
 // On the live site, AI calls only work from the unlocked station. A grown-up types
@@ -73,24 +73,8 @@ async function post(path, body) {
 // quietly plays offline drafts instead.
 const OFFLINE_OK = new Set([
   "no_key", "bad_key", "rate_limit", "ai_error", "http", "server_error",
-  "station_locked", "wrong_origin",
+  "station_locked", "wrong_origin", "unsafe_output",
 ]);
-
-export async function rankTopic(topic) {
-  const { ai } = await getHealth();
-  if (!ai) return { ...offlineRank(topic), source: "offline" };
-  try {
-    const data = await post("/api/rank", { topic });
-    return { ...normalizeRank(data, topic), source: "ai" };
-  } catch (err) {
-    if (err.kind === "refusal") return { ...normalizeRank({ ok: false }, topic), source: "ai" };
-    if (OFFLINE_OK.has(err.kind) || err instanceof TypeError) {
-      console.warn("[spark] ranking offline:", err.message);
-      return { ...offlineRank(topic), source: "offline" };
-    }
-    throw err;
-  }
-}
 
 export async function classifyTopic(topic) {
   const { ai } = await getHealth();
