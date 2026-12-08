@@ -8,9 +8,15 @@ I studied existing projects that each do one part of Spark: Project Genie, Datal
 - What would keep you playing past the first minute?
 - Do you know a space where I could test it?
 
+# What I've tested so far
+
+- **Topics:** sets of everyday topics (like sharks, volcanoes and the Moon) run through the Studio, to check that each one lands in a journey that fits and turns into a Spark that makes sense.
+- **Journeys:** automated tests, for example proving every full Build It build passes its test and every build with a part missing fails.
+- **Accessibility:** keyboard-only play, focus, captions and text sizes checked on the Studio's main screens.
+
 # Testing plan
 
-One of the next steps is testing Spark with people outside class. Playtesters try it out and tell me what's confusing.
+Next is testing Spark with real kids outside class: watching what's confusing, how long they keep playing, and whether they want to take their Spark home.
 
 # Sources
 

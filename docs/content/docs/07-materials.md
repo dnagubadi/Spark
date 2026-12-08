@@ -1,19 +1,23 @@
-Spark is delivered as two halves, a physical prototype and a digital interface, at the spring expo.
+Spark is delivered as two halves, a physical prototype and a digital studio, at the spring expo.
 
 | Deliverable | What it is |
 | --- | --- |
 | **1. Physical prototype** | The Sparkplug: joystick, knobs and buttons in a custom enclosure |
-| **2. Digital interface** | The Spark web platform: play, save, edit and build Sparks, plus a library |
-| **3. 4 to 5 journeys** | Game templates the AI fills in for any subject |
+| **2. Spark Studio** | The digital studio at [try-spark.org](/): make, play, remix, save and share Sparks |
+| **3. 5 journeys** | Coded game frameworks that work for any topic (4 built so far) |
 | **4. Museum-style expo setup** | The controller and a screen set up as an exhibit people walk up to. It uses the same workflow as at home |
 
 # What the controller is made from
 
-- Arduino for the first prototype
+- Arduino for the first prototype, showing up as a USB gamepad
 - 1 joystick, 3 knobs and 4 buttons, plus the Ignite button
 - Wood and 3D-printed parts for the enclosure
 
-# The digital interface
+# What Spark Studio is made from
 
-- The Spark web platform, with My Sparks, Spark Studio and the library
-- A screen to play your Spark on
+- **Plain JavaScript with Vite**, no framework, so it loads fast on a station laptop
+- **Open source engines** for the journeys: p5.js and Matter.js (Change It, Build It), Tone.js (Hear It), Phaser (Explore It)
+- **Topic pictures** from OpenMoji and **topic sounds** from free (CC0) recordings
+- **Cloudflare Pages** for hosting, with small server functions for the AI calls so no key is ever in the browser
+- **Claude** for the AI drafting, used only through those server functions
+- Saved Sparks stay on the station for now; Supabase is planned for saving and sharing later
