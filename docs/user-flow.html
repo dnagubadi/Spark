@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User flow · Spark</title>
+    <meta name="description" content="The whole Spark Studio user flow, live from Figma: zoom and pan around every screen." />
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/docs.css" />
+    <script src="js/docs.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- ================= Header (same on every page) ================= -->
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="./" aria-label="Spark docs home">
+          <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M4 30a28 28 0 0 1 56 0z" fill="#ff6d00" />
+            <path d="M4 34a28 28 0 0 0 56 0z" fill="#0077b6" />
+            <path d="M32 22l2.6 7.4L42 32l-7.4 2.6L32 42l-2.6-7.4L22 32l7.4-2.6z" fill="#ffd166" stroke="#03045e" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+          <span>Spark</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a class="site-nav__cta" href="/">Open Spark Studio</a></li>
+            <li><a href="./" aria-current="true">Docs</a></li>
+            <li><a href="design.html">Design system</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="flow-page">
+      <div class="container flow-page__bar">
+        <div>
+          <h1>The whole user flow</h1>
+          <p>Drag to move around. Scroll or pinch to zoom in on any screen.</p>
+        </div>
+        <p class="flow-page__links">
+          <a class="btn btn--secondary" href="./#user-flow-map">Back to the docs</a>
+          <a class="btn btn--secondary" href="https://www.figma.com/design/Rog4010Nnhr6LaHBQQ5v6e/Spark?node-id=58-2" target="_blank" rel="noopener noreferrer">Open in Figma<span class="visually-hidden"> (opens in new tab)</span></a>
+        </p>
+      </div>
+      <div class="flow-embed__frame flow-embed__frame--page">
+        <iframe
+          title="Spark Studio user flow in Figma (zoom and pan to explore)"
+          src="https://embed.figma.com/design/Rog4010Nnhr6LaHBQQ5v6e/Spark?node-id=58-2&amp;embed-host=spark-docs"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="container flow-page__fallback">Can't see it? <a href="images/user-flow.webp" target="_blank" rel="noopener">See it as a picture<span class="visually-hidden"> (opens in new tab)</span></a>.</p>
+    </main>
+
+    <!-- ================= Footer (same on every page) ================= -->
+    <footer class="site-footer on-inverse">
+      <div class="container">
+        <div class="site-footer__inner">
+          <div>
+            <a class="brand" href="./" aria-label="Spark home">
+              <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M4 30a28 28 0 0 1 56 0z" fill="#ff8500" />
+                <path d="M4 34a28 28 0 0 0 56 0z" fill="#00b4d8" />
+                <path d="M32 22l2.6 7.4L42 32l-7.4 2.6L32 42l-2.6-7.4L22 32l7.4-2.6z" fill="#ffd166" stroke="#03045e" stroke-width="2.5" stroke-linejoin="round" />
+              </svg>
+              <span>Spark</span>
+            </a>
+            <p class="site-footer__blurb">A senior capstone project by Declan.</p>
+          </div>
+          <nav aria-labelledby="footer-explore">
+            <h2 id="footer-explore">Explore</h2>
+            <ul>
+              <li><a href="/">Spark Studio</a></li>
+              <li><a href="./">Docs</a></li>
+              <li><a href="design.html">Design system</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p class="site-footer__legal">Spark is a work in progress, building toward the spring expo.</p>
+      </div>
+    </footer>
+  </body>
+</html>
