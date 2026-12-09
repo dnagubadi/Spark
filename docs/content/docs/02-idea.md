@@ -22,6 +22,8 @@ Maya types "volcanoes." Spark picks a journey and her Volcano Spark forms on scr
 
 # User flow
 
+The short version is below. The full map, with every screen, is at the end of this section.
+
 1. Open Spark Studio. It starts on the Ask screen.
 2. Type a topic or tap an idea, then press Spark it (or Ignite).
 3. Spark picks a journey and makes your Spark. If a topic doesn't fit, you go back to Ask with a gentle nudge and new ideas. If AI isn't available, you get a starter Spark, never a dead end.
