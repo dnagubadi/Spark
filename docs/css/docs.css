@@ -347,3 +347,19 @@
 /* Hero: the "Open Spark Studio" button and the early-wireframes note */
 .docs-hero__actions { margin-top: var(--space-5); }
 .docs-hero__note { max-width: 46rem; margin-top: var(--space-5); }
+
+/* The user flow, live from Figma: zoom and pan inside the frame */
+.flow-embed { margin: var(--space-6) 0 0; }
+.flow-embed h3 { margin-bottom: var(--space-2); }
+.flow-embed__frame {
+  margin-top: var(--space-4);
+  aspect-ratio: 4 / 3;
+  min-height: 420px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  /* the picture shows while Figma loads */
+  background: var(--color-surface-cool) url("../images/user-flow.webp") center / contain no-repeat;
+}
+.flow-embed__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.flow-embed figcaption { margin-top: var(--space-3); }

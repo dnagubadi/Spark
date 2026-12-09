@@ -79,6 +79,7 @@
             <nav class="docs-toc__extra" aria-label="More pages">
               <p class="docs-toc__extra-title">More pages</p>
               <ul>
+                <li><a href="#user-flow-map">User flow map</a></li>
                 <li><a href="journey.html">Example journey: Sound Lab</a></li>
                 <li><a href="sparkplug.html">Sparkplug model</a></li>
                 <li><a href="design.html">Design system</a></li>
@@ -110,6 +111,27 @@
               <h2 id="idea-title">Idea</h2>
             </header>
             <div class="prose" data-doc="content/docs/02-idea.md"><p class="prose__loading">Loading section…</p></div>
+
+            <!-- The full user flow, live from Figma (file "Spark wireframes", page "User flow").
+                 The embed only shows for visitors if the Figma file is shared as
+                 "Anyone with the link can view". The picture below is the fallback. -->
+            <figure class="flow-embed" id="user-flow-map" aria-labelledby="user-flow-caption">
+              <h3>The whole user flow</h3>
+              <p>Every screen from walking up to the station to taking a Spark home, plus what Spark does in the background. Drag to move around, and scroll or pinch to zoom in on any screen.</p>
+              <div class="flow-embed__frame">
+                <iframe
+                  title="Spark Studio user flow in Figma (zoom and pan to explore)"
+                  src="https://embed.figma.com/design/Rog4010Nnhr6LaHBQQ5v6e/Spark?node-id=58-2&amp;embed-host=spark-docs"
+                  loading="lazy"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <figcaption id="user-flow-caption">
+                Can't see it, or want it bigger?
+                <a href="https://www.figma.com/design/Rog4010Nnhr6LaHBQQ5v6e/Spark?node-id=58-2" target="_blank" rel="noopener noreferrer">Open it in Figma<span class="visually-hidden"> (opens in new tab)</span></a>
+                or <a href="images/user-flow.webp" target="_blank" rel="noopener">see it as a picture<span class="visually-hidden"> (opens in new tab)</span></a>.
+              </figcaption>
+            </figure>
           </section>
 
           <section class="doc-section" id="precedence" aria-labelledby="precedence-title">
