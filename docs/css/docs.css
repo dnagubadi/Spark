@@ -348,13 +348,19 @@
 .docs-hero__actions { margin-top: var(--space-5); }
 .docs-hero__note { max-width: 46rem; margin-top: var(--space-5); }
 
-/* The user flow, live from Figma: zoom and pan inside the frame */
-.flow-embed { margin: var(--space-6) 0 0; }
-.flow-embed h3 { margin-bottom: var(--space-2); }
+/* The user flow, live from Figma: a full-width band under the intro */
+.flow-band {
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+.flow-band__head {
+  display: flex; flex-wrap: wrap; gap: var(--space-4);
+  align-items: end; justify-content: space-between;
+  max-width: 1600px; margin: 0 auto var(--space-4);
+}
+.flow-band__head h2 { margin-bottom: var(--space-2); }
+.flow-band__head p { max-width: 46rem; margin: 0; }
 .flow-embed__frame {
-  margin-top: var(--space-4);
-  aspect-ratio: 4 / 3;
-  min-height: 420px;
   border: 2px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -362,4 +368,25 @@
   background: var(--color-surface-cool) url("../images/user-flow.webp") center / contain no-repeat;
 }
 .flow-embed__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-.flow-embed figcaption { margin-top: var(--space-3); }
+.flow-embed__frame--band {
+  max-width: 1600px; margin: 0 auto;
+  height: min(88vh, 1200px);
+  min-height: 560px;
+}
+.flow-band__fallback { max-width: 1600px; margin: var(--space-3) auto 0; }
+
+/* user-flow.html: the flow fills the screen under a short title bar */
+.flow-page__bar {
+  display: flex; flex-wrap: wrap; gap: var(--space-4);
+  align-items: end; justify-content: space-between;
+  padding-block: var(--space-5) var(--space-4);
+}
+.flow-page__bar h1 { font-size: var(--text-xl); margin: 0 0 var(--space-1); }
+.flow-page__bar p { margin: 0; }
+.flow-page__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.flow-embed__frame--page {
+  margin: 0 var(--space-3);
+  height: calc(100vh - 200px);
+  min-height: 560px;
+}
+.flow-page__fallback { padding-block: var(--space-3) var(--space-6); }

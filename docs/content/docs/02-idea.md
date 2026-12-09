@@ -22,7 +22,7 @@ Maya types "volcanoes." Spark picks a journey and her Volcano Spark forms on scr
 
 # User flow
 
-The short version is below. The full map, with every screen, is at the end of this section.
+The short version is below. The full map, with every screen, is [at the top of this page](#user-flow-map), or [full screen](user-flow.html).
 
 1. Open Spark Studio. It starts on the Ask screen.
 2. Type a topic or tap an idea, then press Spark it (or Ignite).
