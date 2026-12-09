@@ -151,6 +151,18 @@
       })
       .then((text) => {
         block.innerHTML = renderMarkdown(text, Number(block.getAttribute("data-heading-level")) || 3);
+        // A figure marked data-place-after-heading moves under that heading's list
+        // (e.g. the user flow preview sits under "User flow" in the Idea section).
+        const placed = block.parentElement.querySelector("[data-place-after-heading]");
+        if (placed) {
+          const want = placed.getAttribute("data-place-after-heading");
+          const heading = Array.from(block.querySelectorAll("h2, h3, h4")).find((el) => el.textContent.trim() === want);
+          if (heading) {
+            let at = heading.nextElementSibling;
+            while (at && at.nextElementSibling && !/^(OL|UL)$/.test(at.tagName) && !/^H[2-4]$/.test(at.nextElementSibling.tagName)) at = at.nextElementSibling;
+            (at || heading).after(placed);
+          }
+        }
       })
       .catch(() => {
         block.innerHTML =
